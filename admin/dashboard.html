@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+  <head><meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#07152d">
+    <title>PHOONEX Admin Dashboard</title>
+    <link rel="stylesheet" href="Admin.css"></head>
+  <body><div class="app"><aside class="sidebar">
+    <a class="brand" href="../index.html">PHOONEX <span>ADMIN CONSOLE</span></a>
+    <nav><button class="active" data-view="overview">Overview</button>
+      <button data-view="enquiries">Enquiries</button>
+      <button data-view="services">Services</button>
+      <button data-view="projects">Projects</button></nav></aside>
+    <main class="main"><header class="topbar"><div><p class="kicker">CONTROL CENTER</p>
+      <h1 id="page-title">Overview</h1></div>
+      <button id="logout" class="secondary">Log out</button>
+    </header><p id="notice" class="status" role="status"></p>
+      <section id="view"></section></main></div>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"> 
+    </script> 
+    <script src="../config.js"></script>
+    <script>
+      // Fallback for Android/Acode preview if the relative config.js path is not resolved.
+      window.PHOONEX_CONFIG = window.PHOONEX_CONFIG || {
+        supabaseUrl: "https://fmaenitbwijdgdmeopzw.supabase.co",
+        supabasePublishableKey: "sb_publishable_FhFA6Iv7woWjTMS7HajEjg_OyAlSWr_"
+      };
+    </script>
+    <script src="Dashboard.js"></script>
+  </body> </html>

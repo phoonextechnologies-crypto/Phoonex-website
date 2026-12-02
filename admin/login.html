@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#07152d">
+  <title>Admin Login | PHOONEX</title>
+  <link rel="stylesheet" href="admin.css">
+</head>
+
+<body>
+  <main class="auth-wrap">
+
+    <a class="brand" href="../index.html">
+      PHOONEX <span>TECHNOLOGIES</span>
+    </a>
+
+    <section class="auth-card">
+      <p class="kicker">SECURE WORKSPACE</p>
+      <h1>Admin login</h1>
+      <p class="muted">
+        Sign in with your PHOONEX administrator account.
+      </p>
+
+      <form id="login-form">
+        <label>
+          Email
+          <input name="email" type="email" required
+          autocomplete="username">
+        </label>
+
+        <label>
+          Password
+          <input name="password" type="password" required
+          autocomplete="current-password">
+        </label>
+
+        <button class="primary" type="submit">
+          Sign in
+        </button>
+
+        <p id="login-status" class="status" role="status"></p>
+      </form>
+
+      <a class="back" href="../index.html">
+        ← Back to website
+      </a>
+    </section>
+
+    <p class="foot">
+      PHOONEX TECHNOLOGIES · BUILDING THE FUTURE WITH AI
+    </p>
+
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="../config.js"></script>
+  <script>
+    // Fallback for Android/Acode preview if the relative config.js path is not resolved.
+    window.PHOONEX_CONFIG = window.PHOONEX_CONFIG || {
+      supabaseUrl: "https://fmaenitbwijdgdmeopzw.supabase.co",
+      supabasePublishableKey: "sb_publishable_FhFA6Iv7woWjTMS7HajEjg_OyAlSWr_"
+    };
+  </script>
+  <script src="auth.js"></script>
+</body>
+</html>
