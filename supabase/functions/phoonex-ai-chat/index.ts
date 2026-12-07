@@ -25,6 +25,61 @@ Deno.serve(async (req) => {
   }
 
   try {
+    
+    // AI CHAT RATE LIMIT: 10 requests per hour per IP
+    const forwardedFor = req.headers.get("x-forwarded-for") || "";
+    const clientIp = forwardedFor.split(",")[0].trim();
+
+    if (!clientIp) {
+      return jsonResponse({ error: "Unable to identify client" }, 400);
+    }
+
+    const encoder = new TextEncoder();
+    const ipData = await crypto.subtle.digest(
+      "SHA-256",
+      encoder.encode(clientIp)
+    );
+
+    const ipHash = Array.from(new Uint8Array(ipData))
+      .map((b) => b.toString(16).padStart(2, "0"))
+      .join("");
+
+    const supabaseUrl = Deno.env.get("SUPABASE_URL");
+    const serviceKey = Deno.env.get("SUPABASE_SECRET_KEYS");
+
+    if (!supabaseUrl || !serviceKey) {
+      return jsonResponse({ error: "Rate limit configuration missing" }, 500);
+    }
+
+    const rateResponse = await fetch(
+      `${supabaseUrl}/rest/v1/rpc/check_ai_rate_limit`,
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "apikey": serviceKey,
+          "Authorization": `Bearer ${serviceKey}`,
+        },
+        body: JSON.stringify({
+          p_ip_hash: ipHash,
+          p_max_requests: 10,
+        }),
+      }
+    );
+
+    if (!rateResponse.ok) {
+      console.error("AI rate limit check failed:", await rateResponse.text());
+      return jsonResponse({ error: "Security check temporarily unavailable" }, 503);
+    }
+
+    const allowed = await rateResponse.json();
+
+    if (allowed !== true) {
+      return jsonResponse(
+        { error: "Hourly AI message limit reached. Please try again later." },
+        429
+      );
+    }
     const apiKey = Deno.env.get("GEMINI_API_KEY");
 
     if (!apiKey) {
