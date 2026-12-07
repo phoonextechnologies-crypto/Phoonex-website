@@ -46,9 +46,9 @@ Deno.serve(async (req) => {
 
     const supabaseUrl = Deno.env.get("SUPABASE_URL");
     const secretKeys = JSON.parse(
-  Deno.env.get("SUPABASE_SECRET_KEYS") || "{}"
-);
-const serviceKey = secretKeys.default;
+      Deno.env.get("SUPABASE_SECRET_KEYS") || "{}"
+    );
+    const serviceKey = secretKeys.default;
 
     if (!supabaseUrl || !serviceKey) {
       return jsonResponse({ error: "Rate limit configuration missing" }, 500);
