@@ -185,3 +185,13 @@
     overflow-wrap: anywhere;
   }
 }
+
+
+/* PHOONEX service detail navigation */
+.service-card-clickable{position:relative;cursor:pointer}
+.service-card-overlay{position:absolute;inset:0;z-index:1;border-radius:inherit}
+.service-card-clickable .service-enquire{position:relative;z-index:2}
+.service-card-clickable:focus-within{outline:2px solid var(--cyan);outline-offset:3px}
+
+/* Clickable project cards */
+.project-link{display:block;color:inherit;transition:transform .25s,border-color .25s}.project-link:hover{transform:translateY(-6px)}.project-link:focus-visible{outline:2px solid var(--cyan);outline-offset:5px}.project-open{display:inline-flex;gap:9px;align-items:center;margin-top:16px;font-size:11px;font-weight:700;color:#eafaff}.project-open b{color:var(--cyan);font-size:16px}
