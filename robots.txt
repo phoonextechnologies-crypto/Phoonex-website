@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://phoonextechnologies-crypto.github.io/Phoonex-website/sitemap.xml
