@@ -175,7 +175,8 @@ async function saveEnquiry() {
     if (!data || !data.success) {
       throw new Error(data?.error || "Enquiry submission failed.");
     }
-  return data.workflow_id || null;
+  console.log("ENQUIRY WORKFLOW ID:", data.workflow_id);
+return data.workflow_id || null;
 }
 
   // HANDLE CUSTOMER ENQUIRY CONVERSATION
