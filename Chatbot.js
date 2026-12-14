@@ -14,6 +14,7 @@
 
   let client = null;
   let chatHistory = [];
+  let activeWorkflowId = null;
   let isSending = false;
 
   // CUSTOMER ENQUIRY STATE
@@ -117,7 +118,8 @@
       {
         body: {
           message: question,
-          history: chatHistory
+          history: chatHistory,
+          workflow_id: activeWorkflowId
         }
       }
     );
@@ -173,6 +175,7 @@ async function saveEnquiry() {
     if (!data || !data.success) {
       throw new Error(data?.error || "Enquiry submission failed.");
     }
+  return data.workflow_id || null;
 }
 
   // HANDLE CUSTOMER ENQUIRY CONVERSATION
@@ -258,7 +261,7 @@ async function saveEnquiry() {
         const thinking = addMessage("Submitting your enquiry...", "bot");
 
         try {
-          await saveEnquiry();
+          activeWorkflowId = await saveEnquiry();
           thinking.textContent =
             "Thank you! Your enquiry has been submitted successfully. Our PHOONEX team will contact you soon.";
           resetLead();
