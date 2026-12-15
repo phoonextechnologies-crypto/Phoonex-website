@@ -75,6 +75,10 @@
     if (!activeWorkflowId) return;
 
     const sb = getClient();
+        alert(
+  "Workflow ID: " + activeWorkflowId +
+  "\nSupabase Client: " + (sb ? "Ready" : "Not Ready")
+);
     if (!sb) return;
 
     try {
