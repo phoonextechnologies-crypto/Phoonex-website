@@ -69,6 +69,9 @@
     return div;
   }
       async function restoreConversation() {
+        console.log("Saved Workflow ID:", activeWorkflowId);
+    //if (!activeWorkflowId) return;
+        
     if (!activeWorkflowId) return;
 
     const sb = getClient();
@@ -150,34 +153,41 @@
     return "Thanks for contacting PHOONEX! I can help with Services, Projects, Website Development and AI Automation.";
   }
 
-  async function getAIReply(question) {
-    const sb = getClient();
+    
+async function getAIReply(question) {
+  const sb = getClient();
 
-    if (!sb) throw new Error("Supabase client not configured");
+  if (!sb) throw new Error("Supabase client not configured");
 
-    const { data, error } = await sb.functions.invoke(
-      "phoonex-ai-chat",
-      {
-        body: {
-          message: question,
-          history: chatHistory,
-          workflow_id: activeWorkflowId
-        }
+  const { data, error } = await sb.functions.invoke(
+    "phoonex-ai-chat",
+    {
+      body: {
+        message: question,
+        history: chatHistory,
+        workflow_id: activeWorkflowId
       }
+    }
+  );
+
+  // Save workflow ID before checking AI reply
+  if (data?.workflow_id) {
+    activeWorkflowId = data.workflow_id;
+    localStorage.setItem(
+      "pho_active_workflow_id",
+      data.workflow_id
     );
-
-    if (error) throw error;
-    if (!data || !data.reply) {
-       throw new Error("Invalid AI response");
-    }
-
-    if (data.workflow_id) {
-      activeWorkflowId = data.workflow_id;
-      localStorage.setItem("pho_active_workflow_id", data.workflow_id);
-    }
-
-    return data.reply;
   }
+
+  if (error) throw error;
+
+  if (!data || !data.reply) {
+    throw new Error("Invalid AI response");
+  }
+
+  return data.reply;
+}
+
 
   // START ENQUIRY WHEN CUSTOMER SHOWS CLEAR INTENT
   function wantsToContact(message) {
@@ -312,6 +322,13 @@ return data.workflow_id || null;
 
         try {
           activeWorkflowId = await saveEnquiry();
+
+         if (activeWorkflowId) {
+           localStorage.setItem(
+            "pho_active_workflow_id",
+           activeWorkflowId
+          );
+         }
           thinking.textContent =
             "Thank you! Your enquiry has been submitted successfully. Our PHOONEX team will contact you soon.";
           resetLead();
