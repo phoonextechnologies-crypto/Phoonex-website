@@ -14,7 +14,7 @@
 
   let client = null;
   let chatHistory = [];
-  let activeWorkflowId = null;
+  let activeWorkflowId = localStorage.getItem("pho_active_workflow_id");
   let isSending = false;
 
   // CUSTOMER ENQUIRY STATE
@@ -55,7 +55,7 @@
     chatToggle.hidden = false;
   });
 
-  function addMessage(message, sender) {
+  function addMessage(message,sender) {
     const div = document.createElement("div");
 
     div.className = sender === "user"
@@ -68,7 +68,49 @@
 
     return div;
   }
+      async function restoreConversation() {
+    if (!activeWorkflowId) return;
 
+    const sb = getClient();
+    if (!sb) return;
+
+    try {
+      const { data, error } = await sb.functions.invoke(
+        "phoonex-ai-chat",
+        {
+          body: {
+            action: "get_history",
+            workflow_id: activeWorkflowId
+          }
+        }
+      );
+
+      if (error) throw error;
+
+      if (data?.workflow_id) {
+        activeWorkflowId = data.workflow_id;
+      }
+
+      const messages = data?.messages || [];
+
+      messages.forEach((item) => {
+        const sender = item.sender === "customer" ? "user" : "bot";
+
+        addMessage(item.message, sender);
+
+        chatHistory.push({
+          role: item.sender === "customer" ? "user" : "model",
+          text: item.message
+        });
+      });
+
+      chatHistory = chatHistory.slice(-8);
+
+    } catch (error) {
+      console.error("Conversation restore error:", error);
+    }
+  }
+  
   function getBotReply(question) {
     const q = question.toLowerCase();
 
@@ -131,6 +173,7 @@
 
     if (data.workflow_id) {
       activeWorkflowId = data.workflow_id;
+      localStorage.setItem("pho_active_workflow_id", data.workflow_id);
     }
 
     return data.reply;
@@ -359,4 +402,6 @@ return data.workflow_id || null;
       chatMessages.scrollTop = chatMessages.scrollHeight;
     }
   });
+  restoreConversation();
+
 })();
