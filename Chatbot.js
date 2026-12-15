@@ -125,7 +125,13 @@
     );
 
     if (error) throw error;
-    if (!data || !data.reply) throw new Error("Invalid AI response");
+    if (!data || !data.reply) {
+       throw new Error("Invalid AI response");
+    }
+
+    if (data.workflow_id) {
+      activeWorkflowId = data.workflow_id;
+    }
 
     return data.reply;
   }
