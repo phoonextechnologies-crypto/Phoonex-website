@@ -75,10 +75,6 @@
     if (!activeWorkflowId) return;
 
     const sb = getClient();
-        alert(
-  "Workflow ID: " + activeWorkflowId +
-  "\nSupabase Client: " + (sb ? "Ready" : "Not Ready")
-);
     if (!sb) return;
 
     try {
@@ -93,28 +89,32 @@
       );
 
       if (error) throw error;
+      
 
       if (data?.workflow_id) {
         activeWorkflowId = data.workflow_id;
       }
 
-      const messages = data?.messages || [];
-
-      messages.forEach((item) => {
-        const sender = item.sender === "customer" ? "user" : "bot";
-
-        addMessage(item.message, sender);
-
-        chatHistory.push({
-          role: item.sender === "customer" ? "user" : "model",
-          text: item.message
-        });
+      const messages = (data?.messages || []).sort((a, b) => {
+         return new Date(a.created_at) - new Date(b.created_at);
       });
 
-      chatHistory = chatHistory.slice(-8);
+      messages.forEach((item) => {
+         const sender = item.sender === "customer" ? "user" : "bot";
+
+         addMessage(item.message, sender);
+
+         chatHistory.push({
+         role: item.sender === "customer" ? "user" : "model",
+         text: item.message
+       });
+    });
+
+    chatHistory = chatHistory.slice(-8);
 
     } catch (error) {
       console.error("Conversation restore error:", error);
+      alert("History Error: " + error.message);
     }
   }
   
