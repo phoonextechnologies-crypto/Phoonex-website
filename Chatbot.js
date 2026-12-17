@@ -10,7 +10,54 @@
   const chatMessages = document.getElementById("pho-chat-messages");
 
   if (!chatToggle || !chatWindow || !chatClose ||
-      !chatForm || !chatInput || !chatMessages) return;
+      !chatForm || !chatInput || !chatMessages) return
+  
+  // NEW CHAT BUTTON
+  const newChatButton = document.createElement("button");
+
+  newChatButton.type = "button";
+  newChatButton.textContent = "+ New Chat";
+  newChatButton.id = "pho-new-chat";
+
+  newChatButton.style.cssText = `
+    display: block;
+    margin: 10px 12px;
+    padding: 9px 16px;
+    border: 1px solid #64748b;
+    border-radius: 8px;
+    background: #07152d;
+    color: white;
+    cursor: pointer;
+    font-size: 14px;
+  `;
+
+  chatMessages.parentElement.insertBefore(
+    newChatButton,
+    chatMessages
+  );
+
+  newChatButton.addEventListener("click", () => {
+    if (isSending || isSavingLead) return;
+
+    // Clear previous workflow from this browser
+    activeWorkflowId = null;
+    localStorage.removeItem("pho_active_workflow_id");
+
+    // Clear displayed conversation
+    chatHistory = [];
+    chatMessages.innerHTML = "";
+
+    // Reset enquiry form state
+    resetLead();
+
+    addMessage(
+      "Welcome to PHOONEX Technologies! How can I help you today?",
+      "bot"
+    );
+
+    chatInput.focus();
+  });
+
 
   let client = null;
   let chatHistory = [];
@@ -422,7 +469,7 @@ return data.workflow_id || null;
       chatInput.focus();
       chatMessages.scrollTop = chatMessages.scrollHeight;
     }
-  });
   restoreConversation();
+  });
 
 })();
