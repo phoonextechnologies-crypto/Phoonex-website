@@ -469,7 +469,9 @@ return data.workflow_id || null;
       chatInput.focus();
       chatMessages.scrollTop = chatMessages.scrollHeight;
     }
-  restoreConversation();
+  
   });
+  // Restore saved conversation only once when chatbot loads
+  restoreConversation();
 
 })();
