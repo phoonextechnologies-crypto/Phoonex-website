@@ -42,6 +42,8 @@
     // Clear previous workflow from this browser
     activeWorkflowId = null;
     localStorage.removeItem("pho_active_workflow_id");
+    activeWorkflowToken = null;
+    localStorage.removeItem("pho_active_workflow_token");
 
     // Clear displayed conversation
     chatHistory = [];
@@ -62,6 +64,7 @@
   let client = null;
   let chatHistory = [];
   let activeWorkflowId = localStorage.getItem("pho_active_workflow_id");
+  let activeWorkflowToken = localStorage.getItem("pho_active_workflow_token");
   let isSending = false;
 
   // CUSTOMER ENQUIRY STATE
@@ -116,6 +119,16 @@
     return div;
   }
       async function restoreConversation() {
+        // Clear old workflow if its access token is missing
+if (!activeWorkflowId || !activeWorkflowToken) {
+  activeWorkflowId = null;
+  activeWorkflowToken = null;
+
+  localStorage.removeItem("pho_active_workflow_id");
+  localStorage.removeItem("pho_active_workflow_token");
+
+  return;
+}
         console.log("Saved Workflow ID:", activeWorkflowId);
     //if (!activeWorkflowId) return;
         
@@ -130,10 +143,28 @@
         {
           body: {
             action: "get_history",
-            workflow_id: activeWorkflowId
+            workflow_id: activeWorkflowId,
+            access_token: activeWorkflowToken
           }
         }
       );
+      if (data?.workflow_id) {
+        activeWorkflowId = data.workflow_id;
+
+        localStorage.setItem(
+          "pho_active_workflow_id",
+          activeWorkflowId
+      );
+    }
+
+    if (data?.access_token) {
+     activeWorkflowToken = data.access_token;
+
+      localStorage.setItem(
+        "pho_active_workflow_token",
+        activeWorkflowToken
+     );
+   }
 
       if (error) throw error;
       
@@ -216,7 +247,8 @@ async function getAIReply(question) {
       body: {
         message: question,
         history: chatHistory,
-        workflow_id: activeWorkflowId
+        workflow_id: activeWorkflowId,
+        access_token: activeWorkflowToken
       }
     }
   );
@@ -229,6 +261,13 @@ async function getAIReply(question) {
       data.workflow_id
     );
   }
+  if (data?.access_token) {
+  activeWorkflowToken = data.access_token;
+  localStorage.setItem(
+    "pho_active_workflow_token",
+    activeWorkflowToken
+  );
+}
 
   if (error) throw error;
 
@@ -286,7 +325,10 @@ async function saveEnquiry() {
       throw new Error(data?.error || "Enquiry submission failed.");
     }
   console.log("ENQUIRY WORKFLOW ID:", data.workflow_id);
-return data.workflow_id || null;
+return {
+  workflowId: data.workflow_id || null,
+  accessToken: data.access_token || null
+};
 }
 
   // HANDLE CUSTOMER ENQUIRY CONVERSATION
@@ -372,7 +414,25 @@ return data.workflow_id || null;
         const thinking = addMessage("Submitting your enquiry...", "bot");
 
         try {
-          activeWorkflowId = await saveEnquiry();
+          const savedEnquiry = await saveEnquiry();
+          if (!savedEnquiry.workflowId || !savedEnquiry.accessToken) {
+  throw new Error("Workflow access token was not created.");
+}
+
+          activeWorkflowId = savedEnquiry.workflowId;
+
+          if (activeWorkflowId && savedEnquiry.accessToken) {
+            activeWorkflowToken = savedEnquiry.accessToken;
+            localStorage.setItem(
+              "pho_active_workflow_id",
+              activeWorkflowId
+          );
+
+          localStorage.setItem(
+            "pho_active_workflow_token",
+            savedEnquiry.accessToken
+         );
+       }
 
          if (activeWorkflowId) {
            localStorage.setItem(
