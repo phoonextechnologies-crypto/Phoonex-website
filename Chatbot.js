@@ -2,7 +2,7 @@
 // PHOONEX HYBRID AI CHATBOT + CUSTOMER ENQUIRY CAPTURE
 
 (() => {
-  alert("PHOONEX LIVE JS UPDATED");
+  
   const chatToggle = document.getElementById("pho-chat-toggle");
   const chatWindow = document.getElementById("pho-chat-window");
   const chatClose = document.getElementById("pho-chat-close");
@@ -140,21 +140,17 @@ if (recoveryWorkflowId && recoveryToken) {
   }
       async function restoreConversation() {
 
-  alert("Restore function started");
-
   if (!activeWorkflowId || !activeWorkflowToken) {
-    alert("Missing workflow ID or access token");
+    
     return;
   }
 
   const sb = getClient();
 
   if (!sb) {
-    alert("Supabase client is not ready");
+    
     return;
   }
-
-  alert("Workflow and Supabase client found");
 
   try {
       const { data, error } = await sb.functions.invoke(
@@ -191,7 +187,7 @@ if (recoveryWorkflowId && recoveryToken) {
       if (data?.workflow_id) {
         activeWorkflowId = data.workflow_id;
       }
-      alert("Restored messages: " + (data?.messages?.length || 0));
+      
 
       const messages = (data?.messages || []).sort((a, b) => {
          return new Date(a.created_at) - new Date(b.created_at);
