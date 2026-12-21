@@ -2,6 +2,7 @@
 // PHOONEX HYBRID AI CHATBOT + CUSTOMER ENQUIRY CAPTURE
 
 (() => {
+  alert("PHOONEX LIVE JS UPDATED");
   const chatToggle = document.getElementById("pho-chat-toggle");
   const chatWindow = document.getElementById("pho-chat-window");
   const chatClose = document.getElementById("pho-chat-close");
