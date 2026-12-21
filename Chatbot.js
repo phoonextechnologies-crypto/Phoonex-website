@@ -138,25 +138,24 @@ if (recoveryWorkflowId && recoveryToken) {
     return div;
   }
       async function restoreConversation() {
-        // Clear old workflow if its access token is missing
-if (!activeWorkflowId || !activeWorkflowToken) {
-  activeWorkflowId = null;
-  activeWorkflowToken = null;
 
-  localStorage.removeItem("pho_active_workflow_id");
-  localStorage.removeItem("pho_active_workflow_token");
+  alert("Restore function started");
 
-  return;
-}
-        console.log("Saved Workflow ID:", activeWorkflowId);
-    //if (!activeWorkflowId) return;
-        
-    if (!activeWorkflowId) return;
+  if (!activeWorkflowId || !activeWorkflowToken) {
+    alert("Missing workflow ID or access token");
+    return;
+  }
 
-    const sb = getClient();
-    if (!sb) return;
+  const sb = getClient();
 
-    try {
+  if (!sb) {
+    alert("Supabase client is not ready");
+    return;
+  }
+
+  alert("Workflow and Supabase client found");
+
+  try {
       const { data, error } = await sb.functions.invoke(
         "phoonex-ai-chat",
         {
