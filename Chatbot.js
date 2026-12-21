@@ -191,6 +191,7 @@ if (!activeWorkflowId || !activeWorkflowToken) {
       if (data?.workflow_id) {
         activeWorkflowId = data.workflow_id;
       }
+      alert("Restored messages: " + (data?.messages?.length || 0));
 
       const messages = (data?.messages || []).sort((a, b) => {
          return new Date(a.created_at) - new Date(b.created_at);
