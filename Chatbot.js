@@ -63,7 +63,26 @@
 
   let client = null;
   let chatHistory = [];
+  // PHOONEX LEGACY WORKFLOW RECOVERY
+const recoveryParams = new URLSearchParams(
+  window.location.hash.slice(1)
+);
+
+const recoveryWorkflowId = recoveryParams.get("pho_workflow");
+const recoveryToken = recoveryParams.get("pho_token");
+
+if (recoveryWorkflowId && recoveryToken) {
+  localStorage.setItem("pho_active_workflow_id", recoveryWorkflowId);
+  localStorage.setItem("pho_active_workflow_token", recoveryToken);
+
+  history.replaceState(
+    null,
+    "",
+    window.location.pathname + window.location.search
+  );
+}
   let activeWorkflowId = localStorage.getItem("pho_active_workflow_id");
+  
   let activeWorkflowToken = localStorage.getItem("pho_active_workflow_token");
   let isSending = false;
 
