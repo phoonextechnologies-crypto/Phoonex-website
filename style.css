@@ -195,3 +195,103 @@
 
 /* Clickable project cards */
 .project-link{display:block;color:inherit;transition:transform .25s,border-color .25s}.project-link:hover{transform:translateY(-6px)}.project-link:focus-visible{outline:2px solid var(--cyan);outline-offset:5px}.project-open{display:inline-flex;gap:9px;align-items:center;margin-top:16px;font-size:11px;font-weight:700;color:#eafaff}.project-open b{color:var(--cyan);font-size:16px}
+
+/* PHOONEX CUSTOMER PROJECT TRACKER */
+
+.tracker-section {
+  min-height: 75vh;
+  padding: 90px 0;
+}
+
+.tracker-heading {
+  text-align: center;
+  max-width: 650px;
+  margin: 0 auto 45px;
+}
+
+.tracker-heading h1 {
+  font: 600 clamp(36px, 5vw, 58px)/1.15 var(--display);
+  letter-spacing: -2px;
+  margin: 18px 0;
+}
+
+.tracker-heading p {
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.tracker-panel {
+  max-width: 680px;
+  margin: auto;
+  padding: 35px;
+  background: linear-gradient(145deg, #102a4b, #0a1c36);
+  border: 1px solid var(--line);
+}
+
+.tracker-panel label {
+  display: grid;
+  gap: 8px;
+  margin-bottom: 18px;
+  color: #b8c8dc;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.tracker-panel input {
+  width: 100%;
+  padding: 13px;
+  background: #07172d;
+  border: 1px solid rgba(142,190,225,.22);
+  border-radius: 4px;
+  color: var(--white);
+  font: inherit;
+  outline: none;
+}
+
+.tracker-panel input:focus {
+  border-color: var(--cyan);
+}
+
+.tracker-status {
+  margin-top: 25px;
+  padding: 20px;
+  border: 1px solid var(--line);
+  background: rgba(0,201,232,.04);
+}
+
+.tracker-status h2 {
+  font: 600 23px var(--display);
+  color: var(--cyan);
+}
+
+.tracker-progress {
+  height: 9px;
+  background: #1b3556;
+  border-radius: 10px;
+  overflow: hidden;
+  margin: 15px 0;
+}
+
+.tracker-progress-fill {
+  height: 100%;
+  width: 0;
+  background: linear-gradient(90deg, var(--cyan), var(--blue));
+  border-radius: 10px;
+}
+
+.tracker-message {
+  color: var(--muted);
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+
+@media(max-width:600px) {
+  .tracker-section {
+    padding: 65px 0;
+  }
+
+  .tracker-panel {
+    padding: 23px 18px;
+  }
+}
+
