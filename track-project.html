@@ -1,0 +1,221 @@
+
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#07152d">
+  <meta name="description" content="Track your PHOONEX Technologies project progress and development status.">
+  <title>Track My Project | PHOONEX Technologies</title>
+
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+<header class="site-header">
+  <a class="brand" href="index.html">
+    <span class="brand-mark">
+      <svg viewBox="0 0 64 64">
+        <path d="M32 5 39 22 55 13 47 30 59 38 40 39 32 59 24 39 5 38 17 30 9 13 25 22Z"/>
+        <path d="M32 19c-7 7-9 14-5 23 2-5 4-7 5-8 2 2 4 5 5 8 4-9 2-16-5-23Z" class="bird-cut"/>
+      </svg>
+    </span>
+    <span class="brand-name">PHOONEX<span>TECHNOLOGIES</span></span>
+  </a>
+
+  <button class="menu-toggle" id="tracker-menu-toggle" aria-label="Open navigation" aria-expanded="false">☰</button>
+
+  <nav class="nav-links" id="tracker-nav" aria-label="Main navigation">
+    <a href="index.html#home">Home</a>
+    <a href="index.html#about">About</a>
+    <a href="index.html#services">Services</a>
+    <a href="index.html#projects">Projects</a>
+    <a href="track-project.html">Track My Project</a>
+    <a href="index.html#contact" class="nav-cta">Let's talk <span>↗</span></a>
+  </nav>
+</header>
+
+<main>
+  <section class="section-wrap tracker-section">
+
+    <div class="tracker-heading">
+      <div class="section-kicker">PHOONEX CUSTOMER PORTAL</div>
+      <h1>Track Your <span>Project.</span></h1>
+      <p>
+        Stay updated with your project progress,
+        development stages and delivery updates.
+      </p>
+    </div>
+
+    <div class="tracker-panel">
+      <div class="section-kicker">PROJECT STATUS</div>
+      <h2 style="font-family:var(--display);margin-top:12px;">
+        Your Project Dashboard
+      </h2>
+
+      <p class="tracker-message">
+        Your secure project tracking system is being connected.
+        Once connected, you will be able to view your project status,
+        progress percentage and development updates here.
+      </p>
+
+      <div class="tracker-status">
+        <h2>Project tracking</h2>
+        <p class="tracker-message">
+          Secure connection pending.
+        </p>
+      </div>
+    </div>
+
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="section-wrap footer-inner">
+    <a class="footer-brand" href="index.html">
+      PHOONEX <span>TECHNOLOGIES</span>
+    </a>
+    <span>© <span id="year"></span> PHOONEX Technologies.</span>
+    <a href="index.html">Back to Home ↑</a>
+  </div>
+</footer>
+
+<script>
+  const menuButton = document.getElementById("tracker-menu-toggle");
+  const navigation = document.getElementById("tracker-nav");
+
+  menuButton.addEventListener("click", () => {
+    const isOpen = navigation.classList.toggle("open");
+    menuButton.setAttribute("aria-expanded", String(isOpen));
+    menuButton.setAttribute(
+      "aria-label",
+      isOpen ? "Close navigation" : "Open navigation"
+    );
+  });
+
+  document.getElementById("year").textContent =
+    new Date().getFullYear();
+</script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="config.js"></script>
+
+<script>
+(async function () {
+  const panel = document.querySelector(".tracker-panel");
+
+  function showMessage(message) {
+    panel.innerHTML = `
+      <div class="section-kicker">PROJECT STATUS</div>
+      <h2 style="margin-top:12px;">Project Tracker</h2>
+      <p class="tracker-message">${message}</p>
+    `;
+  }
+
+  const workflowId = localStorage.getItem("pho_active_workflow_id");
+  const accessToken = localStorage.getItem("pho_active_workflow_token");
+
+  if (!workflowId || !accessToken) {
+    showMessage(
+      "Your project tracking details were not found in this browser. Please open the PHOONEX chatbot on the same device and browser where you submitted your project."
+    );
+    return;
+  }
+
+  if (
+    !window.supabase?.createClient ||
+    !window.PHOONEX_CONFIG?.supabaseUrl ||
+    !window.PHOONEX_CONFIG?.supabasePublishableKey
+  ) {
+    showMessage("Secure connection is not configured. Please try again later.");
+    return;
+  }
+
+  const sb = window.supabase.createClient(
+    window.PHOONEX_CONFIG.supabaseUrl,
+    window.PHOONEX_CONFIG.supabasePublishableKey
+  );
+
+  showMessage("Loading your project status...");
+
+  try {
+    const { data, error } = await sb.functions.invoke(
+      "phoonex-ai-chat",
+      {
+        body: {
+          action: "get_project_status",
+          workflow_id: workflowId,
+          access_token: accessToken
+        }
+      }
+    );
+
+    if (error) throw error;
+    if (!data?.success || !data?.project) {
+      throw new Error(data?.error || "Project status unavailable.");
+    }
+
+    const project = data.project;
+    const progress = Math.min(
+      100,
+      Math.max(0, Number(project.progress_percentage || 0))
+    );
+
+    const safe = value => String(value ?? "").replace(/[&<>"']/g, ch => ({
+      "&": "&amp;",
+      "<": "&lt;",
+      ">": "&gt;",
+      '"': "&quot;",
+      "'": "&#39;"
+    })[ch]);
+
+    const date = project.estimated_completion_date
+      ? new Date(project.estimated_completion_date).toLocaleDateString()
+      : "Not announced";
+
+    panel.innerHTML = `
+      <div class="section-kicker">PROJECT STATUS</div>
+      <h2 style="margin-top:12px;">${safe(project.title || "Your Project")}</h2>
+      <p class="tracker-message">${safe(project.service_type || "")}</p>
+
+      <div class="tracker-status">
+        <h2>${safe(project.status_label || "Status Updated")}</h2>
+        <p class="tracker-message">Current project status</p>
+
+        <div style="margin:24px 0 10px;">
+          <div style="display:flex;justify-content:space-between;gap:12px;">
+            <strong>Project Progress</strong>
+            <strong>${progress}%</strong>
+          </div>
+          <div style="height:10px;background:#263b58;border-radius:20px;overflow:hidden;margin-top:10px;">
+            <div style="height:100%;width:${progress}%;background:#00c9e8;border-radius:20px;"></div>
+          </div>
+        </div>
+
+        <p><strong>Estimated completion:</strong> ${safe(date)}</p>
+        <p><strong>Last updated:</strong> ${safe(project.updated_at ? new Date(project.updated_at).toLocaleString() : "Not available")}</p>
+      </div>
+
+      <div class="tracker-status" style="margin-top:20px;">
+        <h2>Development Updates</h2>
+        <p class="tracker-message">${safe(project.development_notes || "No development update has been added yet.")}</p>
+      </div>
+
+      <div class="tracker-status" style="margin-top:20px;">
+        <h2>Testing Updates</h2>
+        <p class="tracker-message">${safe(project.testing_notes || "No testing update has been added yet.")}</p>
+      </div>
+    `;
+
+  } catch (error) {
+    console.error("PHOONEX Tracker Error:", error);
+    showMessage("We could not load your project status. Please try again later.");
+  }
+})();
+</script>
+</body>
+</html>
