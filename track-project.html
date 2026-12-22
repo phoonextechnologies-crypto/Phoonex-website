@@ -116,15 +116,29 @@
     `;
   }
 
-  const workflowId = localStorage.getItem("pho_active_workflow_id");
-  const accessToken = localStorage.getItem("pho_active_workflow_token");
+       // Read secure tracking details from Admin-generated link
+const trackingParams = new URLSearchParams(
+  window.location.hash.substring(1)
+);
 
-  if (!workflowId || !accessToken) {
-    showMessage(
-      "Your project tracking details were not found in this browser. Please open the PHOONEX chatbot on the same device and browser where you submitted your project."
-    );
-    return;
-  }
+const trackingWorkflowId = trackingParams.get("workflow_id");
+const trackingToken = trackingParams.get("tracking_token");
+
+// Older chatbot-based tracking fallback
+const workflowId =
+  trackingWorkflowId ||
+  localStorage.getItem("pho_active_workflow_id");
+
+const accessToken =
+  trackingToken ||
+  localStorage.getItem("pho_active_workflow_token");
+
+if (!workflowId || !accessToken) {
+  showMessage(
+    "Secure tracking link missing. Please contact PHOONEX Technologies to receive your project tracking link."
+  );
+  return;
+}
 
   if (
     !window.supabase?.createClient ||
