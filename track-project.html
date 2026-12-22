@@ -190,6 +190,73 @@ if (!workflowId || !accessToken) {
     const date = project.estimated_completion_date
       ? new Date(project.estimated_completion_date).toLocaleDateString()
       : "Not announced";
+ const stages = [
+  { key: "submitted", label: "Enquiry Submitted" },
+  { key: "review", label: "Admin Review" },
+  { key: "approved", label: "Project Approved" },
+  { key: "building", label: "Development" },
+  { key: "testing", label: "Testing" },
+  { key: "ready_for_review", label: "Ready for Review" },
+  { key: "delivered", label: "Delivered" }
+];
+
+const stageOrder = [
+  "submitted",
+  "review",
+  "approved",
+  "building",
+  "testing",
+  "ready_for_review",
+  "delivered"
+];
+const currentStatus = project.status;
+
+const statusMap = {
+  awaiting_admin_approval: 1,
+  approved: 2,
+  building: 3,
+  testing: 4,
+  ready_for_review: 5,
+  delivered: 6,
+  on_hold: 1
+};
+
+const currentIndex = statusMap[currentStatus] ?? 0;
+
+const timelineHTML = stages.map((stage, index) => {
+  const completed = currentIndex >= 0 && index < currentIndex;
+  const active = index === currentIndex;
+
+  return `
+    <div style="
+      display:flex;
+      gap:14px;
+      align-items:flex-start;
+      padding:12px 0;
+      border-bottom:1px solid #263b58;
+    ">
+      <div style="
+        width:25px;
+        height:25px;
+        flex-shrink:0;
+        border-radius:50%;
+        background:${completed || active ? '#00c9e8' : '#263b58'};
+        color:${completed || active ? '#07152d' : '#ffffff'};
+        display:flex;
+        align-items:center;
+        justify-content:center;
+        font-weight:700;
+      ">${completed ? "✓" : index + 1}</div>
+
+      <div>
+        <strong>${stage.label}</strong>
+        <p style="margin:4px 0 0;color:#9eacc2;font-size:13px">
+          ${active ? "Current Stage" : completed ? "Completed" : "Pending"}
+        </p>
+      </div>
+    </div>
+  `;
+}).join("");
 
     panel.innerHTML = `
       <div class="section-kicker">PROJECT STATUS</div>
@@ -209,6 +276,10 @@ if (!workflowId || !accessToken) {
             <div style="height:100%;width:${progress}%;background:#00c9e8;border-radius:20px;"></div>
           </div>
         </div>
+        <div class="tracker-status" style="margin-top:20px;">
+          <h2>Project Timeline</h2>
+          ${timelineHTML}
+       </div>
 
         <p><strong>Estimated completion:</strong> ${safe(date)}</p>
         <p><strong>Last updated:</strong> ${safe(project.updated_at ? new Date(project.updated_at).toLocaleString() : "Not available")}</p>
