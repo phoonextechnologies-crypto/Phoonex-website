@@ -1,0 +1,16 @@
+{
+  "workflow_id": "8c6189f1-0664-40d4-a17a-85837e5edefe",
+  "draft_id": "2436ab38-bd4d-4cf8-9d0f-5d8415430a09",
+  "project_title": "PHOONEX Real Estate AI Chatbot & Dashboard",
+  "version": 3,
+  "backed_up_at": "2026-12-23T12:10:34.938Z",
+  "files": [
+    {
+      "path": "index.html",
+      "purpose": "Standalone single-page application featuring AI chatbot, property suggestions, role-based dashboard, and WhatsApp integration simulator.",
+      "storage_path": "8c6189f1-0664-40d4-a17a-85837e5edefe/v3/index.html",
+      "size_bytes": 20955,
+      "content_type": "text/html"
+    }
+  ]
+}
