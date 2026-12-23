@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PHOONEX Real Estate AI Chatbot & Dashboard</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body class="bg-slate-50 font-sans text-slate-900" x-data="app()">
+
+    <!-- Navigation / Header -->
+    <header class="bg-indigo-900 text-white shadow-md">
+        <div class="max-w-7xl mx-auto px-4 py-4 flex justify-between items-center">
+            <div class="flex items-center space-x-3">
+                <div class="bg-indigo-700 p-2 rounded-lg">
+                    <i class="fa-solid fa-building-ngo text-2xl"></i>
+                </div>
+                <div>
+                    <h1 class="text-xl font-bold tracking-tight">PHOONEX Real Estate AI</h1>
+                    <p class="text-xs text-indigo-300">Client: Komal Verma | Standalone Portal</p>
+                </div>
+            </div>
+            <div class="flex items-center space-x-4">
+                <div class="hidden md:flex items-center space-x-2 bg-indigo-800 px-3 py-1.5 rounded-lg text-sm">
+                    <span>Role:</span>
+                    <select x-model="currentRole" class="bg-indigo-900 text-white font-semibold rounded px-2 py-0.5 outline-none">
+                        <option value="admin">Admin (Full Access)</option>
+                        <option value="manager">Manager (Reports & Team)</option>
+                        <option value="agent">Sales Agent (Leads)</option>
+                    </select>
+                </div>
+                <button @click="activeTab = 'chatbot'" :class="activeTab === 'chatbot' ? 'bg-indigo-600' : 'bg-indigo-800 hover:bg-indigo-700'" class="px-3 py-2 rounded-lg text-sm font-medium transition">
+                    <i class="fa-solid fa-robot mr-1"></i> AI Chatbot
+                </button>
+                <button @click="activeTab = 'dashboard'" :class="activeTab === 'dashboard' ? 'bg-indigo-600' : 'bg-indigo-800 hover:bg-indigo-700'" class="px-3 py-2 rounded-lg text-sm font-medium transition">
+                    <i class="fa-solid fa-chart-line mr-1"></i> Dashboard
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content Area -->
+    <main class="max-w-7xl mx-auto px-4 py-8">
+
+        <!-- TAB 1: AI CHATBOT -->
+        <div x-show="activeTab === 'chatbot'" class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+            <!-- Chat Window -->
+            <div class="lg:col-span-2 bg-white rounded-xl shadow-sm border border-slate-200 flex flex-col h-[650px]">
+                <!-- Chat Header -->
+                <div class="p-4 border-b border-slate-100 flex items-center justify-between bg-slate-50 rounded-t-xl">
+                    <div class="flex items-center space-x-3">
+                        <div class="relative">
+                            <div class="w-10 h-10 rounded-full bg-emerald-600 text-white flex items-center justify-center font-bold">
+                                <i class="fa-solid fa-robot"></i>
+                            </div>
+                            <span class="absolute bottom-0 right-0 w-3 h-3 bg-emerald-500 border-2 border-white rounded-full"></span>
+                        </div>
+                        <div>
+                            <h3 class="font-semibold text-slate-800">PHOONEX Property Advisor</h3>
+                            <p class="text-xs text-slate-500">Online | Qualifies buyers & suggests matches instantly</p>
+                        </div>
+                    </div>
+                    <button @click="resetChat()" class="text-slate-400 hover:text-slate-600 text-sm">
+                        <i class="fa-solid fa-rotate-right mr-1"></i> Restart
+                    </button>
+                </div>
+
+                <!-- Message History -->
+                <div class="flex-1 overflow-y-auto p-4 space-y-4 bg-slate-50/50" id="chat-container">
+                    <template x-for="msg in messages">
+                        <div :class="msg.sender === 'user' ? 'flex justify-end' : 'flex justify-start'">
+                            <div :class="msg.sender === 'user' ? 'bg-indigo-600 text-white rounded-l-xl rounded-tr-xl' : 'bg-white text-slate-800 border border-slate-200 rounded-r-xl rounded-tl-xl shadow-sm'" class="max-w-md px-4 py-3 text-sm">
+                                <p x-text="msg.text"></p>
+                                <span class="block text-[10px] mt-1 opacity-75 text-right" x-text="msg.time"></span>
+                            </div>
+                        </div>
+                    </template>
+                </div>
+
+                <!-- Chat Input Form -->
+                <div class="p-4 border-t border-slate-100 bg-white rounded-b-xl">
+                    <form @submit.prevent="sendMessage()" class="flex space-x-2">
+                        <input type="text" x-model="inputMessage" placeholder="Type your requirement (e.g., 3 BHK in Downtown under $500k)..." class="flex-1 border border-slate-300 rounded-lg px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                        <button type="submit" class="bg-indigo-600 text-white px-5 py-2.5 rounded-lg text-sm font-medium hover:bg-indigo-700 transition">
+                            <i class="fa-solid fa-paper-plane"></i>
+                        </button>
+                    </form>
+                    <div class="mt-2 flex items-center justify-between text-xs text-slate-400">
+                        <span>Quick prompts:</span>
+                        <div class="space-x-1">
+                            <button @click="quickPrompt('Budget under $400k')" class="hover:text-indigo-600 underline">Budget < $400k</button>
+                            <button @click="quickPrompt('Downtown location')" class="hover:text-indigo-600 underline">Downtown</button>
+                            <button @click="quickPrompt('3 BHK Villa')" class="hover:text-indigo-600 underline">3 BHK Villa</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Suggested Properties Sidebar -->
+            <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-4 flex flex-col h-[650px]">
+                <h3 class="font-bold text-slate-800 mb-3 flex items-center justify-between">
+                    <span><i class="fa-solid fa-house-chimney text-indigo-600 mr-2"></i> Instant Property Matches</span>
+                    <span class="text-xs bg-indigo-50 text-indigo-600 px-2 py-0.5 rounded-full font-semibold" x-text="matchedProperties.length + ' found'"></span>
+                </h3>
+                <div class="flex-1 overflow-y-auto space-y-3 pr-1">
+                    <template x-for="property in matchedProperties">
+                        <div class="border border-slate-200 rounded-lg p-3 hover:shadow-md transition bg-white">
+                            <div class="flex justify-between items-start mb-1">
+                                <h4 class="font-semibold text-slate-900 text-sm" x-text="property.title"></h4>
+                                <span class="text-xs font-bold text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded" x-text="property.price"></span>
+                            </div>
+                            <p class="text-xs text-slate-500 mb-2"><i class="fa-solid fa-location-dot mr-1 text-slate-400"></i><span x-text="property.location"></span></p>
+                            <div class="flex justify-between items-center text-xs text-slate-600 border-t border-slate-100 pt-2">
+                                <span x-text="property.size"></span>
+                                <button @click="scheduleWhatsApp(property)" class="text-emerald-600 hover:text-emerald-700 font-medium">
+                                    <i class="fa-brands fa-whatsapp"></i> WhatsApp Info
+                                </button>
+                            </div>
+                        </div>
+                    </template>
+                </div>
+            </div>
+        </div>
+
+        <!-- TAB 2: DASHBOARD & MANAGEMENT -->
+        <div x-show="activeTab === 'dashboard'" class="space-y-6">
+            <!-- Role Banner -->
+            <div class="bg-indigo-800 text-white rounded-xl p-6 shadow-sm flex flex-col md:flex-row justify-between items-start md:items-center">
+                <div>
+                    <h2 class="text-2xl font-bold">Management & Admin Portal</h2>
+                    <p class="text-indigo-200 text-sm mt-1">Viewing as <strong class="uppercase text-white" x-text="currentRole"></strong>. Manage leads, WhatsApp triggers, and property inventory.</p>
+                </div>
+                <div class="mt-4 md:mt-0 flex space-x-3">
+                    <span class="bg-indigo-700 px-3 py-1.5 rounded-lg text-sm font-medium"><i class="fa-solid fa-users mr-1"></i> Total Leads: 24</span>
+                    <span class="bg-indigo-700 px-3 py-1.5 rounded-lg text-sm font-medium"><i class="fa-solid fa-calendar-check mr-1"></i> Appointments: 8</span>
+                </div>
+            </div>
+
+            <!-- Tabs within Dashboard -->
+            <div class="flex space-x-2 border-b border-slate-200 pb-2">
+                <button @click="dashSubTab = 'leads'" :class="dashSubTab === 'leads' ? 'bg-indigo-600 text-white' : 'bg-white text-slate-600 hover:bg-slate-100'" class="px-4 py-2 rounded-lg text-sm font-medium transition border border-slate-200">
+                    <i class="fa-solid fa-address-book mr-1"></i> Qualified Leads
+                </button>
+                <button @click="dashSubTab = 'whatsapp'" :class="dashSubTab === 'whatsapp' ? 'bg-indigo-600 text-white' : 'bg-white text-slate-600 hover:bg-slate-100'" class="px-4 py-2 rounded-lg text-sm font-medium transition border border-slate-200">
+                    <i class="fa-brands fa-whatsapp mr-1"></i> WhatsApp Integration
+                </button>
+                <button @click="dashSubTab = 'properties'" :class="dashSubTab === 'properties' ? 'bg-indigo-600 text-white' : 'bg-white text-slate-600 hover:bg-slate-100'" class="px-4 py-2 rounded-lg text-sm font-medium transition border border-slate-200">
+                    <i class="fa-solid fa-building mr-1"></i> Property Inventory
+                </button>
+            </div>
+
+            <!-- Dashboard SubTab: Leads -->
+            <div x-show="dashSubTab === 'leads'" class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
+                <div class="p-4 border-b border-slate-100 flex justify-between items-center">
+                    <h3 class="font-bold text-slate-800">AI Qualified Buyer Leads</h3>
+                    <div class="flex space-x-2">
+                        <input type="text" placeholder="Search leads..." class="border border-slate-300 rounded-lg px-3 py-1.5 text-sm">
+                    </div>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="bg-slate-50 text-slate-600 text-xs uppercase tracking-wider border-b border-slate-200">
+                                <th class="p-4">Buyer Name</th>
+                                <th class="p-4">Budget</th>
+                                <th class="p-4">Location</th>
+                                <th class="p-4">Requirement</th>
+                                <th class="p-4">Assigned Agent</th>
+                                <th class="p-4">Status</th>
+                                <th class="p-4">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-slate-100 text-sm">
+                            <template x-for="lead in leads">
+                                <tr class="hover:bg-slate-50/50">
+                                    <td class="p-4 font-semibold text-slate-900" x-text="lead.name"></td>
+                                    <td class="p-4 text-emerald-600 font-medium" x-text="lead.budget"></td>
+                                    <td class="p-4 text-slate-600" x-text="lead.location"></td>
+                                    <td class="p-4 text-slate-600" x-text="lead.requirement"></td>
+                                    <td class="p-4 text-slate-600" x-text="lead.agent"></td>
+                                    <td class="p-4">
+                                        <span class="px-2.5 py-1 rounded-full text-xs font-semibold" :class="lead.status === 'Hot Lead' ? 'bg-rose-50 text-rose-600' : 'bg-amber-50 text-amber-600'" x-text="lead.status"></span>
+                                    </td>
+                                    <td class="p-4 space-x-2">
+                                        <button @click="alert('Opening WhatsApp chat with ' + lead.name)" class="text-emerald-600 hover:text-emerald-700" title="WhatsApp Follow-up">
+                                            <i class="fa-brands fa-whatsapp text-lg"></i>
+                                        </button>
+                                        <button class="text-indigo-600 hover:text-indigo-700" title="View Details">
+                                            <i class="fa-solid fa-eye"></i>
+                                        </button>
+                                    </td>
+                                </tr>
+                            </template>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Dashboard SubTab: WhatsApp Integration -->
+            <div x-show="dashSubTab === 'whatsapp'" class="bg-white rounded-xl shadow-sm border border-slate-200 p-6 space-y-6">
+                <div>
+                    <h3 class="text-lg font-bold text-slate-800">WhatsApp Automated Messaging Settings</h3>
+                    <p class="text-sm text-slate-500">Configure automated triggers when the AI chatbot qualifies a new buyer lead.</p>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div class="border border-slate-200 rounded-xl p-4">
+                        <div class="flex items-center justify-between mb-3">
+                            <h4 class="font-semibold text-slate-800">Instant Property Match Alert</h4>
+                            <input type="checkbox" checked class="w-4 h-4 text-indigo-600 rounded">
+                        </div>
+                        <p class="text-xs text-slate-500 mb-3">Automatically sends top 3 matching properties to buyer's WhatsApp number immediately upon qualification.</p>
+                        <div class="bg-slate-50 p-3 rounded text-xs text-slate-600 font-mono">
+                            "Hi {Name}, thanks for sharing your requirements! Here are 3 properties matching your budget in {Location}..."
+                        </div>
+                    </div>
+                    <div class="border border-slate-200 rounded-xl p-4">
+                        <div class="flex items-center justify-between mb-3">
+                            <h4 class="font-semibold text-slate-800">Sales Agent Assignment Notification</h4>
+                            <input type="checkbox" checked class="w-4 h-4 text-indigo-600 rounded">
+                        </div>
+                        <p class="text-xs text-slate-500 mb-3">Notifies assigned sales agent instantly via WhatsApp with buyer details and chat summary.</p>
+                        <div class="bg-slate-50 p-3 rounded text-xs text-slate-600 font-mono">
+                            "New Hot Lead Assigned: {BuyerName} | Budget: {Budget} | Location: {Location}. Please follow up!"
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Dashboard SubTab: Properties -->
+            <div x-show="dashSubTab === 'properties'" class="bg-white rounded-xl shadow-sm border border-slate-200 p-6">
+                <div class="flex justify-between items-center mb-4">
+                    <h3 class="text-lg font-bold text-slate-800">Property Inventory Catalog</h3>
+                    <button @click="alert('Property add modal triggered')" class="bg-indigo-600 text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-indigo-700 transition">
+                        <i class="fa-solid fa-plus mr-1"></i> Add Property
+                    </button>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <template x-for="prop in matchedProperties">
+                        <div class="border border-slate-200 rounded-xl p-4 bg-white shadow-xs">
+                            <h4 class="font-bold text-slate-900" x-text="prop.title"></h4>
+                            <p class="text-emerald-600 font-semibold text-sm mt-1" x-text="prop.price"></p>
+                            <p class="text-xs text-slate-500 mt-1"><i class="fa-solid fa-location-dot mr-1"></i><span x-text="prop.location"></span></p>
+                            <div class="mt-3 pt-3 border-t border-slate-100 flex justify-between text-xs text-slate-600">
+                                <span x-text="prop.size"></span>
+                                <span class="text-emerald-600 font-medium"><i class="fa-solid fa-check-circle mr-1"></i> Active</span>
+                            </div>
+                        </div>
+                    </template>
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- JavaScript Controller -->
+    <script>
+        function app() {
+            return {
+                activeTab: 'chatbot',
+                dashSubTab: 'leads',
+                currentRole: 'admin',
+                inputMessage: '',
+                messages: [
+                    { sender: 'bot', text: 'Hello! Welcome to PHOONEX Real Estate. I am your AI property assistant. What kind of property are you looking for today? (e.g., budget, location, size)', time: '10:00 AM' }
+                ],
+                matchedProperties: [
+                    { title: 'Modern Luxury Apartment', price: '$450,000', location: 'Downtown', size: '3 BHK | 1,800 sq.ft' },
+                    { title: 'Suburban Family Villa', price: '$380,000', location: 'Greenwood Suburbs', size: '4 BHK | 2,400 sq.ft' },
+                    { title: 'Highrise Skyline Condo', price: '$290,000', location: 'Financial District', size: '2 BHK | 1,100 sq.ft' },
+                    { title: 'Cozy Garden Townhouse', price: '$410,000', location: 'North Hills', size: '3 BHK | 1,650 sq.ft' }
+                ],
+                leads: [
+                    { name: 'Komal Verma', budget: '$450,000', location: 'Downtown', requirement: '3 BHK Apartment', agent: 'Rahul Sharma', status: 'Hot Lead' },
+                    { name: 'Amit Kumar', budget: '$350,000', location: 'Greenwood Suburbs', requirement: 'Villa', agent: 'Priya Singh', status: 'In Progress' },
+                    { name: 'Neha Gupta', budget: '$300,000', location: 'Financial District', requirement: '2 BHK Condo', agent: 'Rahul Sharma', status: 'Hot Lead' }
+                ],
+                sendMessage() {
+                    if (!this.inputMessage.trim()) return;
+                    
+                    let userText = this.inputMessage;
+                    this.messages.push({ sender: 'user', text: userText, time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) });
+                    this.inputMessage = '';
+
+                    setTimeout(() => {
+                        let botReply = "Thank you for providing those details! Based on your preference for '" + userText + "', I have instantly filtered our listings. Please review the matching properties on your right.";
+                        this.messages.push({ sender: 'bot', text: botReply, time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) });
+                    }, 1000);
+                },
+                quickPrompt(text) {
+                    this.inputMessage = text;
+                    this.sendMessage();
+                },
+                resetChat() {
+                    this.messages = [
+                        { sender: 'bot', text: 'Chat restarted. How can I assist you with your property search today?', time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) }
+                    ];
+                },
+                scheduleWhatsApp(property) {
+                    alert('Simulating WhatsApp API trigger: Sending details for "' + property.title + '" to customer WhatsApp number.');
+                }
+            }
+        }
+    </script>
+</body>
+</html>
