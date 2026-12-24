@@ -1,0 +1,59 @@
+{
+  "workflow_id": "8c6189f1-0664-40d4-a17a-85837e5edefe",
+  "draft_id": "86f79a76-f8b7-498b-8dbe-b2a87cf6c598",
+  "project_title": "PHOONEX Real Estate AI & CRM Platform",
+  "version": 7,
+  "backed_up_at": "2026-12-24T09:31:02.380Z",
+  "files": [
+    {
+      "path": "package.json",
+      "purpose": "Node.js dependencies and scripts",
+      "storage_path": "8c6189f1-0664-40d4-a17a-85837e5edefe/v7/package.json",
+      "size_bytes": 350,
+      "content_type": "application/json"
+    },
+    {
+      "path": ".env.example",
+      "purpose": "Environment configuration template",
+      "storage_path": "8c6189f1-0664-40d4-a17a-85837e5edefe/v7/.env.example",
+      "size_bytes": 160,
+      "content_type": "text/plain"
+    },
+    {
+      "path": "supabase_migration.sql",
+      "purpose": "Supabase SQL Schema and RLS Policies",
+      "storage_path": "8c6189f1-0664-40d4-a17a-85837e5edefe/v7/supabase_migration.sql",
+      "size_bytes": 1651,
+      "content_type": "text/plain"
+    },
+    {
+      "path": "server.js",
+      "purpose": "Express Backend Server with Real Supabase Integration",
+      "storage_path": "8c6189f1-0664-40d4-a17a-85837e5edefe/v7/server.js",
+      "size_bytes": 2557,
+      "content_type": "text/javascript"
+    },
+    {
+      "path": "public/index.html",
+      "purpose": "Frontend Chatbot and Landing Page",
+      "storage_path": "8c6189f1-0664-40d4-a17a-85837e5edefe/v7/public/index.html",
+      "size_bytes": 3536,
+      "content_type": "text/html"
+    },
+    {
+      "path": "README.md",
+      "purpose": "Setup and Execution Documentation",
+      "storage_path": "8c6189f1-0664-40d4-a17a-85837e5edefe/v7/README.md",
+      "size_bytes": 495,
+      "content_type": "text/markdown"
+    },
+    {
+      "path": "CODE_REVIEW.md",
+      "purpose": "AI-generated code review report",
+      "storage_path": "8c6189f1-0664-40d4-a17a-85837e5edefe/v7/CODE_REVIEW.md",
+      "size_bytes": 777,
+      "content_type": "text/markdown"
+    }
+  ],
+  "code_review_completed": false
+}
