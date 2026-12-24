@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PHOONEX Real Estate AI</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-900 text-white min-h-screen">
+  <header class="bg-black border-b border-gray-800 p-4 flex justify-between items-center">
+    <h1 class="text-xl font-bold tracking-wider text-blue-500">PHOONEX AI Real Estate</h1>
+    <a id="whatsapp-link" href="#" target="_blank" class="bg-green-600 px-4 py-2 rounded font-semibold hover:bg-green-500 transition">Chat on WhatsApp</a>
+  </header>
+
+  <main class="max-w-4xl mx-auto p-6">
+    <section class="bg-gray-800 p-6 rounded-lg shadow-xl mb-8">
+      <h2 class="text-2xl font-bold mb-4">Find Your Dream Property with PHOONEX AI</h2>
+      <div id="chat-container" class="space-y-4">
+        <div class="bg-gray-700 p-3 rounded">Hello! Let's find your property. Please enter your details:</div>
+        <form id="lead-form" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <input type="text" id="name" placeholder="Full Name" required class="p-2 bg-gray-900 rounded border border-gray-600">
+          <input type="email" id="email" placeholder="Email Address" required class="p-2 bg-gray-900 rounded border border-gray-600">
+          <input type="text" id="phone" placeholder="Indian Mobile Number" required class="p-2 bg-gray-900 rounded border border-gray-600">
+          <input type="number" id="budget" placeholder="Max Budget (INR)" class="p-2 bg-gray-900 rounded border border-gray-600">
+          <input type="text" id="location" placeholder="Preferred Location" class="p-2 bg-gray-900 rounded border border-gray-600">
+          <button type="submit" id="submit-btn" class="col-span-full bg-blue-600 py-2 rounded font-bold hover:bg-blue-500 transition">Submit & View Matches</button>
+        </form>
+      </div>
+      <div id="results" class="mt-6 hidden"></div>
+    </section>
+  </main>
+
+  <script>
+    const waNumber = "919736258427";
+    document.getElementById('whatsapp-link').href = `https://wa.me/${waNumber}?text=` + encodeURIComponent('Hi PHOONEX Team, I am interested in real estate properties.');
+
+    document.getElementById('lead-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const resultsDiv = document.getElementById('results');
+      const submitBtn = document.getElementById('submit-btn');
+      
+      resultsDiv.classList.add('hidden');
+      resultsDiv.innerHTML = '';
+      submitBtn.disabled = true;
+      submitBtn.textContent = 'Processing...';
+
+      const payload = {
+        name: document.getElementById('name').value.trim(),
+        email: document.getElementById('email').value.trim(),
+        phone: document.getElementById('phone').value.trim(),
+        budget: document.getElementById('budget').value ? Number(document.getElementById('budget').value) : null,
+        location: document.getElementById('location').value.trim()
+      };
+
+      try {
+        const res = await fetch('/api/chatbot', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+
+        const data = await res.json();
+
+        resultsDiv.classList.remove('hidden');
+        if (res.ok) {
+          const matchesHtml = Array.isArray(data.matches) && data.matches.length > 0
+            ? data.matches.map(m => `<div class="bg-gray-700 p-2 mt-2 rounded">${escapeHtml(m.title)} - ${escapeHtml(m.location)} - ₹${escapeHtml(String(m.budget))}</div>`).join('')
+            : '<p>No exact property matches currently available. Our agent will contact you.</p>';
+            
+          resultsDiv.innerHTML = `<h3 class="text-lg font-bold text-green-400">Lead Saved! Matching Properties:</h3>` + matchesHtml;
+        } else {
+          resultsDiv.innerHTML = `<p class="text-red-400">Error: ${escapeHtml(data.error || 'An unexpected error occurred.')}</p>`;
+        }
+      } catch (err) {
+        resultsDiv.classList.remove('hidden');
+        resultsDiv.innerHTML = `<p class="text-red-400">Network error: Failed to submit lead. Please try again.</p>`;
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.textContent = 'Submit & View Matches';
+      }
+    });
+
+    function escapeHtml(str) {
+      if (!str) return '';
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+    }
+  </script>
+</body>
+</html>
