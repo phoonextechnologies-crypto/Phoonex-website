@@ -1,0 +1,12 @@
+{
+  "name": "phoonex-real-estate-ai",
+  "version": "1.0.0",
+  "description": "AI-powered real estate chatbot and management dashboard for Komal Verma",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "express": "^4.18.2"
+  }
+}
