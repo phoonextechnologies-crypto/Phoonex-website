@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PHOONEX Real Estate - AI Chatbot & Dashboard</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <div class="logo">PHOONEX Real Estate AI</div>
+    <nav>
+      <button onclick="switchTab('chatbot')">AI Chatbot</button>
+      <button onclick="switchTab('dashboard')">Management Dashboard</button>
+    </nav>
+  </header>
+
+  <main>
+    <section id="chatbot-section" class="tab-content active">
+      <h2>Property Finder AI Chatbot</h2>
+      <div class="chat-container">
+        <div id="chat-messages" class="chat-messages"></div>
+        <div class="chat-input-area">
+          <input type="text" id="user-input" placeholder="Type your property requirements..." onkeypress="handleKeyPress(event)">
+          <button onclick="sendMessage()">Send</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="dashboard-section" class="tab-content">
+      <h2>Role-Based Management Dashboard</h2>
+      <div class="role-selector">
+        <label>Select Role: </label>
+        <select id="user-role" onchange="updateRoleView()">
+          <option value="admin">Admin (Full Access)</option>
+          <option value="manager">Manager (Reports & Performance)</option>
+          <option value="agent">Sales Agent (Assigned Leads)</option>
+        </select>
+      </div>
+      <div class="dashboard-grid">
+        <div class="card">
+          <h3>Total Leads</h3>
+          <p id="stat-total-leads">0</p>
+        </div>
+        <div class="card">
+          <h3>Converted Leads</h3>
+          <p id="stat-converted">4</p>
+        </div>
+        <div class="card">
+          <h3>Active WhatsApp Follow-ups</h3>
+          <p id="stat-whatsapp">12</p>
+        </div>
+      </div>
+      <h3>Lead Management</h3>
+      <table id="leads-table">
+        <thead>
+          <tr>
+            <th>Name</th>
+            <th>Email</th>
+            <th>Phone</th>
+            <th>Budget</th>
+            <th>Location</th>
+            <th>Status</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody id="leads-tbody">
+        </tbody>
+      </table>
+    </section>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>
