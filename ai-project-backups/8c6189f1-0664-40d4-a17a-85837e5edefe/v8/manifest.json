@@ -1,0 +1,73 @@
+{
+  "workflow_id": "8c6189f1-0664-40d4-a17a-85837e5edefe",
+  "draft_id": "55f665a9-3754-4736-9f03-583fecfe0e4e",
+  "project_title": "PHOONEX Real Estate Lead Chatbot",
+  "version": 8,
+  "backed_up_at": "2026-12-24T10:20:23.117Z",
+  "files": [
+    {
+      "path": "package.json",
+      "purpose": "Project metadata and npm scripts",
+      "storage_path": "8c6189f1-0664-40d4-a17a-85837e5edefe/v8/package.json",
+      "size_bytes": 496,
+      "content_type": "application/json"
+    },
+    {
+      "path": ".env.example",
+      "purpose": "Environment variable template",
+      "storage_path": "8c6189f1-0664-40d4-a17a-85837e5edefe/v8/.env.example",
+      "size_bytes": 184,
+      "content_type": "text/plain"
+    },
+    {
+      "path": "supabase/migrations/20231224_create_tables.sql",
+      "purpose": "SQL migration for tables, indexes and RLS",
+      "storage_path": "8c6189f1-0664-40d4-a17a-85837e5edefe/v8/supabase/migrations/20231224_create_tables.sql",
+      "size_bytes": 1798,
+      "content_type": "text/plain"
+    },
+    {
+      "path": "src/authMiddleware.js",
+      "purpose": "JWT verification for protected routes",
+      "storage_path": "8c6189f1-0664-40d4-a17a-85837e5edefe/v8/src/authMiddleware.js",
+      "size_bytes": 751,
+      "content_type": "text/javascript"
+    },
+    {
+      "path": "src/routes/leads.js",
+      "purpose": "Lead CRUD endpoints with role checks",
+      "storage_path": "8c6189f1-0664-40d4-a17a-85837e5edefe/v8/src/routes/leads.js",
+      "size_bytes": 2476,
+      "content_type": "text/javascript"
+    },
+    {
+      "path": "src/server.js",
+      "purpose": "Express server entry point",
+      "storage_path": "8c6189f1-0664-40d4-a17a-85837e5edefe/v8/src/server.js",
+      "size_bytes": 424,
+      "content_type": "text/javascript"
+    },
+    {
+      "path": "src/frontend/src/App.jsx",
+      "purpose": "React UI for authentication, lead list, creation and WhatsApp link",
+      "storage_path": "8c6189f1-0664-40d4-a17a-85837e5edefe/v8/src/frontend/src/App.jsx",
+      "size_bytes": 3519,
+      "content_type": "text/plain"
+    },
+    {
+      "path": "README.md",
+      "purpose": "Project documentation and setup guide",
+      "storage_path": "8c6189f1-0664-40d4-a17a-85837e5edefe/v8/README.md",
+      "size_bytes": 3836,
+      "content_type": "text/markdown"
+    },
+    {
+      "path": "CODE_REVIEW.md",
+      "purpose": "AI-generated code review report",
+      "storage_path": "8c6189f1-0664-40d4-a17a-85837e5edefe/v8/CODE_REVIEW.md",
+      "size_bytes": 1003,
+      "content_type": "text/markdown"
+    }
+  ],
+  "code_review_completed": false
+}
