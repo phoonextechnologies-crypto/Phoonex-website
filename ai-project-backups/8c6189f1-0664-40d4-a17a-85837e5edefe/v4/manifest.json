@@ -1,0 +1,23 @@
+{
+  "workflow_id": "8c6189f1-0664-40d4-a17a-85837e5edefe",
+  "draft_id": "07076f58-a38d-46c3-845c-f1722de5d30f",
+  "project_title": "PHOONEX Real Estate AI Chatbot & Management Dashboard",
+  "version": 4,
+  "backed_up_at": "2026-12-24T08:16:05.387Z",
+  "files": [
+    {
+      "path": "index.html",
+      "purpose": "Standalone interactive AI chatbot and multi-role dashboard prototype",
+      "storage_path": "8c6189f1-0664-40d4-a17a-85837e5edefe/v4/index.html",
+      "size_bytes": 17058,
+      "content_type": "text/html"
+    },
+    {
+      "path": "README.md",
+      "purpose": "Project documentation and setup guide",
+      "storage_path": "8c6189f1-0664-40d4-a17a-85837e5edefe/v4/README.md",
+      "size_bytes": 732,
+      "content_type": "text/markdown"
+    }
+  ]
+}
