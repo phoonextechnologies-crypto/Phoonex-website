@@ -1,0 +1,66 @@
+{
+  "workflow_id": "8c6189f1-0664-40d4-a17a-85837e5edefe",
+  "draft_id": "c9f89c7b-5f1b-471b-b5b1-3e6865da6b41",
+  "project_title": "PHOONEX Real Estate Lead Chatbot",
+  "version": 9,
+  "backed_up_at": "2026-12-24T12:26:16.225Z",
+  "files": [
+    {
+      "path": "package.json",
+      "purpose": "Node.js project manifest",
+      "storage_path": "8c6189f1-0664-40d4-a17a-85837e5edefe/v9/package.json",
+      "size_bytes": 465,
+      "content_type": "application/json"
+    },
+    {
+      "path": ".env.example",
+      "purpose": "Environment variable template (do not commit real secrets)",
+      "storage_path": "8c6189f1-0664-40d4-a17a-85837e5edefe/v9/.env.example",
+      "size_bytes": 174,
+      "content_type": "text/plain"
+    },
+    {
+      "path": "supabase/migrations/20231101_create_schema.sql",
+      "purpose": "SQL migration creating profiles, leads, RLS policies and timestamp trigger",
+      "storage_path": "8c6189f1-0664-40d4-a17a-85837e5edefe/v9/supabase/migrations/20231101_create_schema.sql",
+      "size_bytes": 2523,
+      "content_type": "text/plain"
+    },
+    {
+      "path": "src/authMiddleware.js",
+      "purpose": "Express middleware to validate JWT and expose user info",
+      "storage_path": "8c6189f1-0664-40d4-a17a-85837e5edefe/v9/src/authMiddleware.js",
+      "size_bytes": 905,
+      "content_type": "text/javascript"
+    },
+    {
+      "path": "src/routes/leads.js",
+      "purpose": "Express router handling lead CRUD with role checks",
+      "storage_path": "8c6189f1-0664-40d4-a17a-85837e5edefe/v9/src/routes/leads.js",
+      "size_bytes": 3045,
+      "content_type": "text/javascript"
+    },
+    {
+      "path": "src/server.js",
+      "purpose": "Main Express server entry point",
+      "storage_path": "8c6189f1-0664-40d4-a17a-85837e5edefe/v9/src/server.js",
+      "size_bytes": 548,
+      "content_type": "text/javascript"
+    },
+    {
+      "path": "README.md",
+      "purpose": "Project documentation, setup, API spec and testing checklist",
+      "storage_path": "8c6189f1-0664-40d4-a17a-85837e5edefe/v9/README.md",
+      "size_bytes": 3733,
+      "content_type": "text/markdown"
+    },
+    {
+      "path": "CODE_REVIEW.md",
+      "purpose": "AI-generated code review report",
+      "storage_path": "8c6189f1-0664-40d4-a17a-85837e5edefe/v9/CODE_REVIEW.md",
+      "size_bytes": 2721,
+      "content_type": "text/markdown"
+    }
+  ],
+  "code_review_completed": false
+}
