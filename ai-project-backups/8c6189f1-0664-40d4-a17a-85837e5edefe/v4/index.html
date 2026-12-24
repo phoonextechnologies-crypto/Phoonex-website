@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PHOONEX Real Estate AI & Dashboard</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans" x-data="realEstateApp()">
+
+    <!-- Navigation Header -->
+    <header class="bg-indigo-900 text-white shadow-md">
+        <div class="max-w-7xl mx-auto px-4 py-4 flex justify-between items-center">
+            <div class="flex items-center space-x-3">
+                <i class="fa-solid fa-building-shield text-2xl text-indigo-400"></i>
+                <span class="text-xl font-bold tracking-wider">PHOONEX <span class="text-indigo-400">PropAI</span></span>
+            </div>
+            <div class="flex items-center space-x-4">
+                <span class="text-sm bg-indigo-800 px-3 py-1 rounded-full">Client: Komal Verma</span>
+                <button @click="activeTab = 'chatbot'" :class="{'bg-indigo-600': activeTab === 'chatbot'}" class="px-3 py-1.5 rounded text-sm font-medium hover:bg-indigo-700 transition">AI Chatbot</button>
+                <button @click="activeTab = 'dashboard'" :class="{'bg-indigo-600': activeTab === 'dashboard'}" class="px-3 py-1.5 rounded text-sm font-medium hover:bg-indigo-700 transition">Dashboard</button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content Container -->
+    <main class="max-w-7xl mx-auto px-4 py-8">
+
+        <!-- CHATBOT SECTION -->
+        <div x-show="activeTab === 'chatbot'" class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+            <div class="lg:col-span-2 bg-white rounded-xl shadow-lg border border-slate-200 flex flex-col h-[650px]">
+                <!-- Chat Header -->
+                <div class="bg-slate-900 text-white px-6 py-4 rounded-t-xl flex justify-between items-center">
+                    <div class="flex items-center space-x-3">
+                        <div class="relative">
+                            <div class="w-3 h-3 bg-emerald-500 rounded-full absolute bottom-0 right-0 border-2 border-slate-900"></div>
+                            <div class="w-10 h-10 bg-indigo-600 rounded-full flex items-center justify-center font-bold">
+                                <i class="fa-solid fa-robot"></i>
+                            </div>
+                        </div>
+                        <div>
+                            <h3 class="font-semibold">PHOONEX Property Assistant</h3>
+                            <p class="text-xs text-slate-400">Online | Qualifies buyers instantly</p>
+                        </div>
+                    </div>
+                    <button @click="resetChat()" class="text-xs bg-slate-800 hover:bg-slate-700 px-3 py-1.5 rounded text-slate-300 transition">
+                        <i class="fa-solid fa-rotate-right mr-1"></i> Reset Chat
+                    </button>
+                </div>
+
+                <!-- Chat Messages -->
+                <div class="flex-1 overflow-y-auto p-6 space-y-4 bg-slate-50" id="chat-container">
+                    <template x-for="msg in messages">
+                        <div :class="msg.sender === 'bot' ? 'flex items-start space-x-3' : 'flex items-start justify-end space-x-3'">
+                            <div x-show="msg.sender === 'bot'" class="w-8 h-8 bg-indigo-600 text-white rounded-full flex items-center justify-center flex-shrink-0 text-sm">
+                                <i class="fa-solid fa-robot"></i>
+                            </div>
+                            <div :class="msg.sender === 'bot' ? 'bg-white border border-slate-200 text-slate-700' : 'bg-indigo-600 text-white'" class="max-w-md px-4 py-3 rounded-2xl shadow-sm text-sm">
+                                <p x-text="msg.text"></p>
+                                <!-- Show matching properties if available in message -->
+                                <template x-if="msg.properties && msg.properties.length > 0">
+                                    <div class="mt-3 space-y-2">
+                                        <template x-for="prop in msg.properties">
+                                            <div class="bg-slate-50 border border-slate-200 rounded p-2 text-xs text-slate-800 flex justify-between items-center">
+                                                <div>
+                                                    <span class="font-bold" x-text="prop.title"></span><br>
+                                                    <span class="text-indigo-600 font-semibold" x-text="prop.price"></span> | <span x-text="prop.location"></span>
+                                                </div>
+                                                <button @click="selectProperty(prop)" class="bg-indigo-600 text-white px-2.5 py-1 rounded hover:bg-indigo-700">Book Visit</button>
+                                            </div>
+                                        </template>
+                                    </div>
+                                </template>
+                            </div>
+                        </div>
+                    </template>
+                </div>
+
+                <!-- Chat Input / Options -->
+                <div class="p-4 bg-white border-t border-slate-200 rounded-b-xl">
+                    <div class="flex space-x-2">
+                        <input type="text" x-model="userInput" @keyup.enter="sendMessage()" placeholder="Type your requirement (e.g. 3BHK in Downtown under 2Cr)..." class="flex-1 border border-slate-300 rounded-lg px-4 py-2.5 text-sm focus:outline-none focus:border-indigo-600">
+                        <button @click="sendMessage()" class="bg-indigo-600 hover:bg-indigo-700 text-white px-5 py-2.5 rounded-lg text-sm font-medium transition">
+                            <i class="fa-solid fa-paper-plane"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Chatbot Info & WhatsApp simulation -->
+            <div class="space-y-6">
+                <div class="bg-white rounded-xl shadow-lg border border-slate-200 p-6">
+                    <h3 class="font-bold text-slate-900 mb-2 flex items-center">
+                        <i class="fa-solid fa-wand-magic-sparkles text-indigo-600 mr-2"></i> AI Qualification Logic
+                    </h3>
+                    <p class="text-sm text-slate-600 mb-4">
+The chatbot automatically extracts buyer intent (Budget, Location, Property Size) and queries the internal property catalog to match listings instantly.
+                    </p>
+                    <div class="bg-emerald-50 border border-emerald-200 rounded-lg p-4 flex items-center space-x-3">
+                        <i class="fa-brands fa-whatsapp text-2xl text-emerald-600"></i>
+                        <div>
+                            <h4 class="text-xs font-bold text-emerald-900">WhatsApp Automation Ready</h4>
+                            <p class="text-xs text-emerald-700">Leads captured are synced directly for automated follow-ups.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-indigo-900 text-white rounded-xl shadow-lg p-6">
+                    <h3 class="font-bold mb-3 flex items-center">
+                        <i class="fa-solid fa-headset mr-2 text-indigo-400"></i> Live Leads Captured
+                    </h3>
+                    <div class="space-y-2">
+                        <template x-for="lead in capturedLeads">
+                            <div class="bg-indigo-800/80 p-3 rounded text-xs">
+                                <div class="font-semibold" x-text="lead.name || 'Anonymous Buyer'"></div>
+                                <div class="text-indigo-300" x-text="lead.requirement"></div>
+                                <div class="text-indigo-400 mt-1" x-text="lead.timestamp"></div>
+                            </div>
+                        </template>
+                        <p x-show="capturedLeads.length === 0" class="text-xs text-indigo-300 italic">No leads captured yet. Interact with the chat!</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- DASHBOARD SECTION -->
+        <div x-show="activeTab === 'dashboard'" class="space-y-6">
+            <!-- Role Selector Bar -->
+            <div class="bg-white p-4 rounded-xl shadow border border-slate-200 flex justify-between items-center">
+                <div class="flex items-center space-x-3">
+                    <span class="text-sm font-bold text-slate-600">Active Role View:</span>
+                    <select x-model="currentRole" class="border border-slate-300 rounded px-3 py-1.5 text-sm font-medium focus:outline-none focus:border-indigo-600">
+                        <option value="admin">Admin (Full Access)</option>
+                        <option value="manager">Manager (Team Performance)</option>
+                        <option value="agent">Sales Agent (Assigned Leads)</option>
+                    </select>
+                </div>
+                <div class="text-sm text-slate-500">
+                    Project commissioned by: <span class="font-semibold text-slate-800">Komal Verma</span>
+                </div>
+            </div>
+
+            <!-- Metric Cards -->
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-6">
+                <div class="bg-white p-6 rounded-xl shadow border border-slate-200">
+                    <div class="text-xs text-slate-500 font-medium uppercase">Total Leads Qualified</div>
+                    <div class="text-2xl font-bold text-slate-900 mt-2">142</div>
+                    <div class="text-xs text-emerald-600 mt-1"><i class="fa-solid fa-arrow-up"></i> +18% this week</div>
+                </div>
+                <div class="bg-white p-6 rounded-xl shadow border border-slate-200">
+                    <div class="text-xs text-slate-500 font-medium uppercase">Active Properties</div>
+                    <div class="text-2xl font-bold text-slate-900 mt-2">24</div>
+                    <div class="text-xs text-indigo-600 mt-1">Across 3 prime locations</div>
+                </div>
+                <div class="bg-white p-6 rounded-xl shadow border border-slate-200">
+                    <div class="text-xs text-slate-500 font-medium uppercase">WhatsApp Follow-ups Sent</div>
+                    <div class="text-2xl font-bold text-slate-900 mt-2">389</div>
+                    <div class="text-xs text-emerald-600 mt-1">94% delivery rate</div>
+                </div>
+                <div class="bg-white p-6 rounded-xl shadow border border-slate-200">
+                    <div class="text-xs text-slate-500 font-medium uppercase">Appointments Booked</div>
+                    <div class="text-2xl font-bold text-slate-900 mt-2">31</div>
+                    <div class="text-xs text-emerald-600 mt-1">Ready for site visits</div>
+                </div>
+            </div>
+
+            <!-- Role Specific Views -->
+            <div class="bg-white rounded-xl shadow border border-slate-200 p-6">
+                <h3 class="text-lg font-bold text-slate-900 mb-4 flex items-center">
+                    <i class="fa-solid fa-table-columns text-indigo-600 mr-2"></i>
+                    <span x-text="getRoleTitle()"></span>
+                </h3>
+
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left text-sm">
+                        <thead class="bg-slate-100 text-slate-700 uppercase text-xs">
+                            <tr>
+                                <th class="p-3">Lead Name</th>
+                                <th class="p-3">Requirement</th>
+                                <th class="p-3">Budget</th>
+                                <th class="p-3">Assigned Agent</th>
+                                <th class="p-3">Status</th>
+                                <th class="p-3">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-slate-200">
+                            <tr>
+                                <td class="p-3 font-medium">Rahul Sharma</td>
+                                <td class="p-3">3 BHK Apartment</td>
+                                <td class="p-3">₹ 1.5 Cr - 2.0 Cr</td>
+                                <td class="p-3">Amit Kumar</td>
+                                <td class="p-3"><span class="bg-emerald-100 text-emerald-800 px-2 py-1 rounded text-xs font-semibold">Qualified</span></td>
+                                <td class="p-3"><button class="text-indigo-600 hover:underline">View Details</button></td>
+                            </tr>
+                            <tr>
+                                <td class="p-3 font-medium">Priya Patel</td>
+                                <td class="p-3">Luxury Villa</td>
+                                <td class="p-3">₹ 3.5 Cr+</td>
+                                <td class="p-3">Neha Singh</td>
+                                <td class="p-3"><span class="bg-indigo-100 text-indigo-800 px-2 py-1 rounded text-xs font-semibold">Visit Scheduled</span></td>
+                                <td class="p-3"><button class="text-indigo-600 hover:underline">View Details</button></td>
+                            </tr>
+                            <tr>
+                                <td class="p-3 font-medium">Vikram Malhotra</td>
+                                <td class="p-3">2 BHK Apartment</td>
+                                <td class="p-3">₹ 90 Lakhs</td>
+                                <td class="p-3">Amit Kumar</td>
+                                <td class="p-3"><span class="bg-amber-100 text-amber-800 px-2 py-1 rounded text-xs font-semibold">New Lead</span></td>
+                                <td class="p-3"><button class="text-indigo-600 hover:underline">View Details</button></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- Script Logic -->
+    <script>
+        function realEstateApp() {
+            return {
+                activeTab: 'chatbot',
+                currentRole: 'admin',
+                userInput: '',
+                capturedLeads: [],
+                properties: [
+                    { id: 1, title: 'The Grand Emerald 3BHK', price: '₹ 1.8 Cr', location: 'Downtown', size: '3 BHK' },
+                    { id: 2, title: 'Skyline Luxury Villa', price: '₹ 3.5 Cr', location: 'Suburban Hills', size: 'Villa' },
+                    { id: 3, title: 'Metro View 2BHK Apartment', price: '₹ 85 Lakhs', location: 'City Center', size: '2 BHK' }
+                ],
+                messages: [
+                    { sender: 'bot', text: 'Hello! Welcome to PHOONEX Real Estate. Are you looking to buy a 2BHK, 3BHK, or a Luxury Villa?' }
+                ],
+                sendMessage() {
+                    if(!this.userInput.trim()) return;
+                    
+                    const userText = this.userInput;
+                    this.messages.push({ sender: 'user', text: userText });
+                    this.userInput = '';
+
+                    setTimeout(() => {
+                        let botResponse = "Thank you for sharing your requirement. Based on your inputs, here are matching properties available right now:";
+                        let matchedProps = this.properties;
+
+                        this.capturedLeads.push({
+                            name: 'Prospective Buyer',
+                            requirement: userText,
+                            timestamp: new Date().toLocaleTimeString()
+                        });
+
+                        this.messages.push({
+                            sender: 'bot',
+                            text: botResponse,
+                            properties: matchedProps
+                        });
+                    }, 600);
+                },
+                resetChat() {
+                    this.messages = [
+                        { sender: 'bot', text: 'Hello! Welcome to PHOONEX Real Estate. Are you looking to buy a 2BHK, 3BHK, or a Luxury Villa?' }
+                    ];
+                },
+                selectProperty(prop) {
+                    alert('Site visit booking initiated for: ' + prop.title + '. Our sales agent will reach out via WhatsApp shortly!');
+                },
+                getRoleTitle() {
+                    if(this.currentRole === 'admin') return 'Admin Dashboard - Complete System Management';
+                    if(this.currentRole === 'manager') return 'Manager Dashboard - Team Performance & Reports';
+                    return 'Sales Agent Dashboard - Assigned Leads & Appointments';
+                }
+            }
+        }
+    </script>
+</body>
+</html>
