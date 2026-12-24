@@ -1,0 +1,44 @@
+{
+  "workflow_id": "8c6189f1-0664-40d4-a17a-85837e5edefe",
+  "draft_id": "fe43cb4a-65b6-43a7-adbe-4ebfee6912d2",
+  "project_title": "PHOONEX Real Estate AI Chatbot & Management Dashboard",
+  "version": 5,
+  "backed_up_at": "2026-12-24T08:16:21.390Z",
+  "files": [
+    {
+      "path": "package.json",
+      "purpose": "Node.js dependencies and configuration",
+      "storage_path": "8c6189f1-0664-40d4-a17a-85837e5edefe/v5/package.json",
+      "size_bytes": 275,
+      "content_type": "application/json"
+    },
+    {
+      "path": "server.js",
+      "purpose": "Express backend server providing API endpoints for leads and static hosting",
+      "storage_path": "8c6189f1-0664-40d4-a17a-85837e5edefe/v5/server.js",
+      "size_bytes": 875,
+      "content_type": "text/javascript"
+    },
+    {
+      "path": "public/index.html",
+      "purpose": "Main frontend interface combining AI Chatbot and Management Dashboard",
+      "storage_path": "8c6189f1-0664-40d4-a17a-85837e5edefe/v5/public/index.html",
+      "size_bytes": 2309,
+      "content_type": "text/html"
+    },
+    {
+      "path": "public/style.css",
+      "purpose": "Stylesheet for clean, modern dashboard and chatbot UI",
+      "storage_path": "8c6189f1-0664-40d4-a17a-85837e5edefe/v5/public/style.css",
+      "size_bytes": 2140,
+      "content_type": "text/css"
+    },
+    {
+      "path": "public/app.js",
+      "purpose": "Client-side script handling chatbot interactive flow and dashboard data fetching",
+      "storage_path": "8c6189f1-0664-40d4-a17a-85837e5edefe/v5/public/app.js",
+      "size_bytes": 3611,
+      "content_type": "text/javascript"
+    }
+  ]
+}
