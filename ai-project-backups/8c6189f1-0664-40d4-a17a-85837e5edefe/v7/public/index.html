@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PHOONEX Real Estate Platform</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-900 text-slate-100 font-sans">
+  <header class="bg-slate-800 border-b border-slate-700 p-4 flex justify-between items-center">
+    <div class="text-xl font-bold text-cyan-400">PHOONEX Technologies</div>
+    <div class="text-sm text-slate-400">Real Estate AI & CRM</div>
+  </header>
+
+  <main class="max-w-4xl mx-auto p-6">
+    <section class="bg-slate-800 rounded-lg p-6 shadow-xl mb-8">
+      <h1 class="text-2xl font-bold mb-4">Welcome to PHOONEX Real Estate</h1>
+      <p class="text-slate-300 mb-4">Interact with our AI Assistant to find matching properties or contact our sales team directly via WhatsApp.</p>
+      <a href="https://wa.me/919736258427?text=Hello%20PHOONEX%20team,%20I%20am%20interested%20in%20buying%20a%20property." target="_blank" class="bg-green-600 hover:bg-green-500 px-4 py-2 rounded text-white font-semibold inline-block">
+        Chat on WhatsApp
+      </a>
+    </section>
+
+    <section class="bg-slate-800 rounded-lg p-6 shadow-xl">
+      <h2 class="text-xl font-bold mb-4">AI Property Assistant</h2>
+      <div id="chat-box" class="h-64 overflow-y-auto bg-slate-900 p-4 rounded mb-4 border border-slate-700 flex flex-col gap-2">
+        <div class="bg-slate-700 p-3 rounded max-w-md self-start text-sm">
+          Hello! I am your PHOONEX AI Assistant. What is your preferred location and budget?
+        </div>
+      </div>
+      <div class="flex gap-2">
+        <input type="text" id="user-input" placeholder="Type your requirements..." class="flex-1 bg-slate-900 border border-slate-700 rounded px-4 py-2 text-white focus:outline-none focus:border-cyan-500">
+        <button onclick="sendMessage()" class="bg-cyan-600 hover:bg-cyan-500 px-6 py-2 rounded font-semibold text-white">Send</button>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    async function sendMessage() {
+      const input = document.getElementById('user-input');
+      const chatBox = document.getElementById('chat-box');
+      if(!input.value.trim()) return;
+      
+      const userMsg = document.createElement('div');
+      userMsg.className = 'bg-cyan-900 p-3 rounded max-w-md self-end text-sm';
+      userMsg.textContent = input.value;
+      chatBox.appendChild(userMsg);
+      
+      const text = input.value;
+      input.value = '';
+      
+      // Basic qualification simulation
+      setTimeout(async () => {
+        const botMsg = document.createElement('div');
+        botMsg.className = 'bg-slate-700 p-3 rounded max-w-md self-start text-sm';
+        botMsg.textContent = 'Searching properties matching your request...';
+        chatBox.appendChild(botMsg);
+        chatBox.scrollTop = chatBox.scrollHeight;
+        
+        try {
+          const res = await fetch('/api/properties');
+          const props = await res.json();
+          if(props.length > 0) {
+            botMsg.textContent = `Found ${props.length} available properties! First match: ${props[0].title} in ${props[0].location} for $${props[0].budget}.`;
+          } else {
+            botMsg.textContent = 'No matching properties found right now. Please provide your contact details and our team will call you.';
+          }
+        } catch(e) {
+          botMsg.textContent = 'Unable to fetch properties at the moment.';
+        }
+      }, 1000);
+    }
+  </script>
+</body>
+</html>
