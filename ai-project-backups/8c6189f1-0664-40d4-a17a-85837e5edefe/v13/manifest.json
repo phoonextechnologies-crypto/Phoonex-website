@@ -1,0 +1,59 @@
+{
+  "workflow_id": "8c6189f1-0664-40d4-a17a-85837e5edefe",
+  "draft_id": "8a8dd6b4-a410-4d7f-a035-b1e8f42d7c57",
+  "project_title": "PHOONEX Real Estate AI & CRM Platform",
+  "version": 13,
+  "backed_up_at": "2026-12-25T08:01:42.199Z",
+  "files": [
+    {
+      "path": "package.json",
+      "purpose": "Node.js dependencies and project metadata",
+      "storage_path": "8c6189f1-0664-40d4-a17a-85837e5edefe/v13/package.json",
+      "size_bytes": 358,
+      "content_type": "application/json"
+    },
+    {
+      "path": ".env.example",
+      "purpose": "Environment variables template",
+      "storage_path": "8c6189f1-0664-40d4-a17a-85837e5edefe/v13/.env.example",
+      "size_bytes": 212,
+      "content_type": "text/plain"
+    },
+    {
+      "path": "supabase/migrations/01_init_schema.sql",
+      "purpose": "Supabase SQL migrations for tables, types, and RLS policies",
+      "storage_path": "8c6189f1-0664-40d4-a17a-85837e5edefe/v13/supabase/migrations/01_init_schema.sql",
+      "size_bytes": 2295,
+      "content_type": "text/plain"
+    },
+    {
+      "path": "server.js",
+      "purpose": "Backend API server with Supabase integration and RBAC middleware",
+      "storage_path": "8c6189f1-0664-40d4-a17a-85837e5edefe/v13/server.js",
+      "size_bytes": 2958,
+      "content_type": "text/javascript"
+    },
+    {
+      "path": "public/index.html",
+      "purpose": "Frontend UI with AI Lead Qualification and WhatsApp click-to-chat",
+      "storage_path": "8c6189f1-0664-40d4-a17a-85837e5edefe/v13/public/index.html",
+      "size_bytes": 4309,
+      "content_type": "text/html"
+    },
+    {
+      "path": "README.md",
+      "purpose": "Project configuration and setup documentation",
+      "storage_path": "8c6189f1-0664-40d4-a17a-85837e5edefe/v13/README.md",
+      "size_bytes": 483,
+      "content_type": "text/markdown"
+    },
+    {
+      "path": "CODE_REVIEW.md",
+      "purpose": "AI-generated code review report",
+      "storage_path": "8c6189f1-0664-40d4-a17a-85837e5edefe/v13/CODE_REVIEW.md",
+      "size_bytes": 2884,
+      "content_type": "text/markdown"
+    }
+  ],
+  "code_review_completed": false
+}
