@@ -13,7 +13,8 @@ const view = document.getElementById('view');
     'onhold',
     'services',
     'projects',
-    'ai-drafts'
+    'ai-drafts',
+    'ai-agent'
   ];
 
   const pipelineStatuses = [
@@ -62,7 +63,8 @@ const view = document.getElementById('view');
       onhold: 'On Hold Projects',
       services: 'Services',
       projects: 'Projects',
-      'ai-drafts': 'AI Project Drafts'
+      'ai-drafts': 'AI Project Drafts',
+      'ai-agent': 'PHOONEX AI Workforce'
     };
 
     title.textContent = titles[current] || 'Dashboard';
@@ -1635,6 +1637,108 @@ view.querySelectorAll('[data-download-draft]').forEach(button => {
 });
 }
 
+
+  // =====================================
+  // PHOONEX AI WORKFORCE CONTROL PANEL
+  // =====================================
+  async function renderAIAgent() {
+    const { data: agents, error: agentError } = await sb
+      .from('phoonex_ai_agents')
+      .select('agent_key, display_name, responsibility, status, last_run_at, requires_founder_approval')
+      .order('agent_key');
+    if (agentError) throw agentError;
+
+    view.innerHTML = `
+      <div class="content-panel">
+        <h2>PHOONEX AI Workforce</h2>
+        <p class="muted-small">Central Manager, employee agents, security checks aur project validation ka control panel.</p>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;margin:16px 0">
+          <button class="secondary" id="pho-agent-refresh">Refresh Agents</button>
+          <button class="secondary" id="pho-agent-scan">Scan Enquiries & Workflows</button>
+          <button class="secondary" id="pho-security-scan">Run Security Draft Scan</button>
+          <button class="primary" id="pho-agent-build">Build Next Founder-Approved Project</button>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead><tr><th>AI Employee</th><th>Responsibility</th><th>Status</th><th>Founder approval</th></tr></thead>
+            <tbody>
+              ${(agents || []).map(agent => `
+                <tr>
+                  <td>${esc(agent.display_name)}</td>
+                  <td>${esc(agent.responsibility)}</td>
+                  <td>${esc(agent.status)}</td>
+                  <td>${agent.requires_founder_approval ? 'Required' : 'Not required'}</td>
+                </tr>
+              `).join('')}
+            </tbody>
+          </table>
+        </div>
+        <div id="pho-agent-result" class="content-panel" style="margin-top:16px">
+          <p class="muted-small">Run a scan to see current enquiries, project approvals and security results.</p>
+        </div>
+        <p class="muted-small">Safety lock: no production deployment, customer delivery, refunds or paid advertising is performed by these controls.</p>
+      </div>
+    `;
+
+    const resultBox = document.getElementById('pho-agent-result');
+    const showResult = (label, data) => {
+      const pre = document.createElement('pre');
+      pre.style.cssText = 'white-space:pre-wrap;overflow-wrap:anywhere;max-height:520px;overflow:auto;font-size:12px';
+      pre.textContent = JSON.stringify(data, null, 2);
+      resultBox.replaceChildren();
+      const heading = document.createElement('h3');
+      heading.textContent = label;
+      resultBox.append(heading, pre);
+    };
+
+    document.getElementById('pho-agent-refresh').addEventListener('click', () => render());
+    document.getElementById('pho-agent-scan').addEventListener('click', async event => {
+      const button = event.currentTarget;
+      button.disabled = true;
+      showMessage('AI Manager is scanning enquiries and workflows...');
+      try {
+        const { data, error } = await sb.functions.invoke('phoonex-ai-agent', { body: { action: 'scan' } });
+        if (error) throw error;
+        if (!data?.success) throw new Error(data?.error || 'Agent scan failed');
+        showResult('Enquiries and workflow scan', data);
+        showMessage('AI Manager scan completed.');
+      } catch (error) {
+        showError(error.message || 'Agent scan failed.');
+      } finally { button.disabled = false; }
+    });
+
+    document.getElementById('pho-security-scan').addEventListener('click', async event => {
+      const button = event.currentTarget;
+      button.disabled = true;
+      showMessage('Security Agent is scanning private project drafts...');
+      try {
+        const { data, error } = await sb.functions.invoke('phoonex-security-agent', { body: { action: 'scan' } });
+        if (error) throw error;
+        if (!data?.success) throw new Error(data?.error || 'Security scan failed');
+        showResult('Security scan result', data);
+        showMessage('Security draft scan completed. Review findings before marking them fixed.');
+      } catch (error) {
+        showError(error.message || 'Security scan failed.');
+      } finally { button.disabled = false; }
+    });
+
+    document.getElementById('pho-agent-build').addEventListener('click', async event => {
+      const button = event.currentTarget;
+      if (!confirm('Only an already Founder-approved project will be built. It will remain a private draft; no deployment or customer delivery will occur. Continue?')) return;
+      button.disabled = true;
+      showMessage('AI Manager is building and validating the next approved project...');
+      try {
+        const { data, error } = await sb.functions.invoke('phoonex-ai-agent', { body: { action: 'build_next' } });
+        if (error) throw error;
+        if (!data?.success) throw new Error(data?.message || data?.error || 'Build failed');
+        showResult('Build and validation result', data);
+        showMessage(data.built ? 'Build result received. Founder review is still required.' : (data.message || 'No approved project is waiting.'));
+      } catch (error) {
+        showError(error.message || 'Build failed.');
+      } finally { button.disabled = false; }
+    });
+  }
+
   // =====================================
   // MAIN RENDER FUNCTION
   // =====================================
@@ -1788,6 +1892,9 @@ view.querySelectorAll('[data-download-draft]').forEach(button => {
         
       } else if (current === 'ai-drafts') {
         await renderAIDrafts();
+
+      } else if (current === 'ai-agent') {
+        await renderAIAgent();
 
       } else {
         const table = current;
