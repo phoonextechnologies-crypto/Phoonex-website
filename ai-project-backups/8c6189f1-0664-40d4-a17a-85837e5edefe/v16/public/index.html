@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PHOONEX Real Estate AI Platform</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-900 text-white font-sans">
+    <header class="bg-slate-800 border-b border-slate-700 p-4 flex justify-between items-center">
+        <h1 class="text-xl font-bold text-cyan-400">PHOONEX Real Estate</h1>
+        <span class="text-sm text-slate-400">Prepared for Komal Verma</span>
+    </header>
+
+    <main class="max-w-4xl mx-auto p-6 space-y-8">
+        <section class="bg-slate-800 p-6 rounded-lg shadow border border-slate-700">
+            <h2 class="text-2xl font-semibold mb-4 text-cyan-300">AI Property Lead Intake & Matcher</h2>
+            <p class="text-slate-300 mb-4">Submit your requirements to instantly match with available properties and connect with our sales team.</p>
+            
+            <form id="leadForm" class="space-y-4">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <input type="text" id="name" placeholder="Full Name" required class="p-3 bg-slate-900 rounded border border-slate-600">
+                    <input type="email" id="email" placeholder="Email Address" required class="p-3 bg-slate-900 rounded border border-slate-600">
+                    <input type="text" id="phone" placeholder="Indian Mobile (e.g. 9736258427)" required class="p-3 bg-slate-900 rounded border border-slate-600">
+                    <input type="number" id="budget" placeholder="Max Budget (INR)" class="p-3 bg-slate-900 rounded border border-slate-600">
+                    <input type="text" id="location" placeholder="Preferred Location" class="p-3 bg-slate-900 rounded border border-slate-600">
+                    <input type="number" id="property_size" placeholder="Min Size (Sq Ft)" class="p-3 bg-slate-900 rounded border border-slate-600">
+                </div>
+                <button type="submit" id="submitBtn" class="w-full bg-cyan-500 hover:bg-cyan-600 text-slate-950 font-bold p-3 rounded">Qualify & Find Properties</button>
+            </form>
+        </section>
+
+        <section id="resultsSection" class="hidden bg-slate-800 p-6 rounded-lg shadow border border-slate-700">
+            <h3 class="text-xl font-semibold mb-3 text-cyan-300">Matching Properties</h3>
+            <div id="propertyList" class="space-y-3 mb-6"></div>
+            <a id="whatsappBtn" href="#" target="_blank" class="inline-block bg-green-600 hover:bg-green-700 text-white font-bold px-6 py-3 rounded text-center">Chat with Agent on WhatsApp</a>
+        </section>
+    </main>
+
+    <script>
+        // Helper to safely escape HTML to prevent XSS
+        function escapeHtml(str) {
+            if (!str) return '';
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#039;');
+        }
+
+        document.getElementById('leadForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const submitBtn = document.getElementById('submitBtn');
+            submitBtn.disabled = true;
+            submitBtn.textContent = 'Processing...';
+
+            const payload = {
+                name: document.getElementById('name').value,
+                email: document.getElementById('email').value,
+                phone: document.getElementById('phone').value,
+                budget: document.getElementById('budget').value ? Number(document.getElementById('budget').value) : null,
+                location: document.getElementById('location').value,
+                property_size: document.getElementById('property_size').value ? Number(document.getElementById('property_size').value) : null
+            };
+
+            try {
+                const res = await fetch('/api/chatbot/qualify', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+                
+                if (!res.ok) {
+                    const errData = await res.json().catch(() => ({}));
+                    throw new Error(errData.error || 'Server responded with status ' + res.status);
+                }
+
+                const data = await res.json();
+                
+                const list = document.getElementById('propertyList');
+                list.innerHTML = '';
+                if (data.matches && data.matches.length > 0) {
+                    data.matches.forEach(p => {
+                        const safeTitle = escapeHtml(p.title);
+                        const safeLocation = escapeHtml(p.location);
+                        const safePrice = escapeHtml(p.price);
+                        const safeBedrooms = escapeHtml(p.bedrooms);
+                        list.innerHTML += `<div class="p-4 bg-slate-900 rounded border border-slate-700"><strong>${safeTitle}</strong> - ${safeLocation} | ₹${safePrice} | ${safeBedrooms} BHK</div>`;
+                    });
+                } else {
+                    list.innerHTML = '<p class="text-slate-400">No exact properties currently match your criteria. Our sales team will contact you shortly.</p>';
+                }
+
+                const waText = encodeURIComponent(`Hi, I am ${payload.name}. I completed the PHOONEX lead intake form for location: ${payload.location || 'Any'}. Please assist me.`);
+                const whatsappNumber = window.PHOONEX_WHATSAPP_NUMBER || '910000000000';
+                document.getElementById('whatsappBtn').href = `https://wa.me/${whatsappNumber}?text=${waText}`;
+                
+                document.getElementById('resultsSection').classList.remove('hidden');
+            } catch (err) {
+                alert('Error submitting requirement: ' + err.message);
+            } finally {
+                submitBtn.disabled = false;
+                submitBtn.textContent = 'Qualify & Find Properties';
+            }
+        });
+    </script>
+</body>
+</html>
