@@ -1,0 +1,1940 @@
+const view = document.getElementById('view');
+
+(() => {
+  const notice = document.getElementById('notice');
+  const title = document.getElementById('page-title');
+  const navButtons = [...document.querySelectorAll('[data-view]')];
+
+  const allowedViews = [
+    'overview',
+    'enquiries',
+    'reviews',
+    'pipeline',
+    'onhold',
+    'services',
+    'projects',
+    'ai-drafts'
+  ];
+
+  const pipelineStatuses = [
+    'approved',
+    'building',
+    'testing',
+    'ready_for_review',
+    'delivered',
+    'on_hold'
+  ];
+
+  let current = localStorage.getItem('phoonex_admin_view') || 'overview';
+  if (!allowedViews.includes(current)) current = 'overview';
+
+  let sb = null;
+  let editingItemId = null;
+
+  const esc = value => String(value ?? '').replace(/[&<>"']/g, ch => ({
+    '&': '&amp;',
+    '<': '&lt;',
+    '>': '&gt;',
+    '"': '&quot;',
+    "'": '&#39;'
+  })[ch]);
+
+  function showError(message) {
+    notice.textContent = message;
+    notice.classList.add('error');
+  }
+
+  function showMessage(message) {
+    notice.textContent = message;
+    notice.classList.remove('error');
+  }
+
+  function updateNavigation() {
+    navButtons.forEach(button => {
+      button.classList.toggle('active', button.dataset.view === current);
+    });
+
+    const titles = {
+      overview: 'Overview',
+      enquiries: 'Enquiries',
+      reviews: 'Project Reviews',
+      pipeline: 'Project Pipeline',
+      onhold: 'On Hold Projects',
+      services: 'Services',
+      projects: 'Projects',
+      'ai-drafts': 'AI Project Drafts'
+    };
+
+    title.textContent = titles[current] || 'Dashboard';
+  }
+
+  navButtons.forEach(button => {
+    button.addEventListener('click', () => {
+      current = button.dataset.view;
+      editingItemId = null;
+
+      localStorage.setItem('phoonex_admin_view', current);
+
+      updateNavigation();
+      render();
+    });
+  });
+
+  document.getElementById('logout').addEventListener('click', async () => {
+    localStorage.removeItem('phoonex_admin_view');
+
+    if (sb) await sb.auth.signOut();
+
+    location.href = 'login.html';
+  });
+
+  async function init() {
+    updateNavigation();
+
+    if (!window.supabase?.createClient) {
+      showError('Supabase library load nahi hui. Internet check karein.');
+      return;
+    }
+
+    if (
+      !window.PHOONEX_CONFIG?.supabaseUrl ||
+      !window.PHOONEX_CONFIG?.supabasePublishableKey
+    ) {
+      showError('Supabase configuration missing hai. config.js check karein.');
+      return;
+    }
+
+    try {
+      sb = window.supabase.createClient(
+        window.PHOONEX_CONFIG.supabaseUrl,
+        window.PHOONEX_CONFIG.supabasePublishableKey
+      );
+
+      const {
+        data: { session },
+        error
+      } = await sb.auth.getSession();
+
+      if (error) throw error;
+
+      if (!session) {
+        location.href = 'login.html';
+        return;
+      }
+
+      const { data: profile, error: profileError } = await sb
+        .from('profiles')
+        .select('role')
+        .eq('id', session.user.id)
+        .single();
+
+      if (profileError) throw profileError;
+
+      if (profile?.role !== 'admin') {
+        await sb.auth.signOut();
+        location.href = 'login.html';
+        return;
+      }
+
+      await render();
+
+    } catch (error) {
+      showError(error.message || 'Dashboard initialize nahi ho paya.');
+    }
+  }
+
+  async function count(table) {
+    const { count, error } = await sb
+      .from(table)
+      .select('*', { count: 'exact', head: true });
+
+    if (error) throw error;
+
+    return count || 0;
+  }
+
+  async function uploadProjectImage(file) {
+    if (!file || !file.size) return null;
+
+    if (!file.type.startsWith('image/')) {
+      throw new Error('Please sirf image file select karein.');
+    }
+
+    if (file.size > 5 * 1024 * 1024) {
+      throw new Error('Image 5 MB se chhoti honi chahiye.');
+    }
+
+    const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, '-');
+    const filePath = `${Date.now()}-${safeName}`;
+
+    const { error: uploadError } = await sb.storage
+      .from('Project-images')
+      .upload(filePath, file, {
+        cacheControl: '3600',
+        upsert: false
+      });
+
+    if (uploadError) throw uploadError;
+
+    const { data } = sb.storage
+      .from('Project-images')
+      .getPublicUrl(filePath);
+
+    return data.publicUrl;
+  }
+
+  // =====================================
+  // PROJECT REVIEWS
+  // =====================================
+
+  async function renderReviews() {
+    const { data, error } = await sb
+      .from('agent_workflows')
+      .select('*')
+      .eq('status', 'awaiting_admin_approval')
+      .order('created_at', { ascending: false });
+
+    if (error) throw error;
+
+    const reviews = data || [];
+
+    view.innerHTML = `
+      <div class="content-panel">
+        <h2>Pending Project Reviews</h2>
+
+        <p class="muted-small">
+          Customer-confirmed AI project requirements admin approval ka wait kar rahi hain.
+        </p>
+
+        <p><strong>Pending Reviews: ${reviews.length}</strong></p>
+
+        <button class="secondary" id="refresh-reviews">
+          Refresh Reviews
+        </button>
+        
+
+        <div style="margin-top:20px">
+          ${reviews.map(item => {
+            const requirements =
+              item.requirements &&
+              typeof item.requirements === 'object' &&
+              !Array.isArray(item.requirements)
+                ? item.requirements
+                : {};
+
+            const summary =
+              item.agent_summary ||
+              requirements.confirmed_summary ||
+              'Confirmed project summary available nahi hai.';
+            const budget =
+              requirements.budget ||
+              requirements.estimated_budget ||
+              'Customer ne specify nahi kiya';
+
+            const timeline =
+              requirements.timeline ||
+              requirements.deadline ||
+              requirements.estimated_timeline ||
+              'Customer ne specify nahi ki';
+
+            const projectDetails = Object.entries(requirements)
+              .filter(([key, value]) =>
+                ![
+                  'confirmed_summary',
+                  'customer_confirmation',
+                  'customer_confirmed_at'
+                ].includes(key) &&
+                value !== null &&
+                value !== undefined &&
+                value !== ''
+              )
+              .map(([key, value]) => ({
+                key: key.replaceAll('_', ' '),
+                value: typeof value === 'object'
+                  ? JSON.stringify(value, null, 2)
+                  : String(value)
+             }));
+
+            return `
+              <div
+                class="content-panel"
+                data-review-card="${esc(item.id)}"
+                style="margin-bottom:20px;border:1px solid #24415e"
+              >
+                <h3>${esc(item.project_title || 'Untitled Project')}</h3>
+
+                <p><strong>Customer:</strong>
+                  ${esc(item.customer_name || 'Not provided')}
+                </p>
+
+                <p><strong>Email:</strong>
+                  ${esc(item.customer_email || 'Not provided')}
+                </p>
+
+                <p><strong>Phone:</strong>
+                  ${esc(item.customer_phone || 'Not provided')}
+                </p>
+
+                <p><strong>Service:</strong>
+                  ${esc(item.service_type || 'Not specified')}
+                </p>
+
+                <p><strong>Submitted:</strong>
+                  ${esc(item.created_at
+                    ? new Date(item.created_at).toLocaleString()
+                    : 'Not available')}
+                </p>
+
+                <hr style="border-color:#24415e;margin:15px 0">
+                <div style="
+                  display:grid;
+                  grid-template-columns:repeat(auto-fit,minmax(180px,1fr));
+                  gap:12px;
+                  margin:18px 0;
+                ">
+                  <div style="
+                    padding:14px;
+                    background:#0b1b30;
+                    border:1px solid #24415e;
+                    border-radius:8px;
+                  ">
+                    <strong>Budget</strong>
+                    <p style="margin:8px 0 0">
+                      ${esc(budget)}
+                    </p>
+                  </div>
+
+            <div style="
+              padding:14px;
+              background:#0b1b30;
+              border:1px solid #24415e;
+              border-radius:8px;
+           ">
+             <strong>Timeline</strong>
+             <p style="margin:8px 0 0">
+               ${esc(timeline)}
+             </p>
+           </div>
+         </div>
+
+         ${projectDetails.length ? `
+           <h4>Additional Project Details</h4>
+
+           <div style="
+             padding:12px;
+             background:#0b1b30;
+             border-radius:8px;
+             margin:10px 0 18px;
+           ">
+             ${projectDetails.map(detail => `
+               <p style="margin:8px 0;overflow-wrap:anywhere">
+                 <strong>${esc(detail.key)}:</strong>
+                 ${esc(detail.value)}
+               </p>
+             `).join('')}
+           </div>
+         ` : ''}
+
+                <h4>Confirmed Project Requirements</h4>
+
+                <div style="
+                  white-space:pre-wrap;
+                  overflow-wrap:anywhere;
+                  line-height:1.7;
+                  padding:12px;
+                  background:#0b1b30;
+                  border-radius:8px;
+                ">${esc(summary)}</div>
+
+                <p style="margin-top:15px">
+                  <strong>Customer Confirmation:</strong>
+                  ${esc(requirements.customer_confirmation || 'Not available')}
+                </p>
+
+                <p>
+                  <strong>Confirmation Date:</strong>
+                  ${esc(requirements.customer_confirmed_at
+                    ? new Date(requirements.customer_confirmed_at).toLocaleString()
+                    : 'Not available')}
+                </p>
+
+                <hr style="border-color:#24415e;margin:18px 0">
+
+                <label for="admin-note-${esc(item.id)}">
+                  Admin Notes
+                </label>
+
+                <textarea
+                  id="admin-note-${esc(item.id)}"
+                  data-admin-note
+                  rows="3"
+                  maxlength="3000"
+                  placeholder="Approval, rejection ya changes ke baare mein notes likhein..."
+                  style="width:100%;box-sizing:border-box;margin:8px 0 14px"
+                >${esc(item.admin_notes || '')}</textarea>
+
+                <div style="display:flex;gap:8px;flex-wrap:wrap">
+                  <button
+                    class="primary"
+                    data-review-action="approve"
+                    data-review-id="${esc(item.id)}"
+                  >Approve</button>
+
+                  <button
+                    class="danger"
+                    data-review-action="reject"
+                    data-review-id="${esc(item.id)}"
+                  >Reject</button>
+
+                  <button
+                    class="secondary"
+                    data-review-action="changes"
+                    data-review-id="${esc(item.id)}"
+                  >Request Changes</button>
+                </div>
+              </div>
+            `;
+          }).join('') || `
+            <div class="content-panel">
+              <h3>No Pending Reviews</h3>
+              <p class="muted-small">
+                Abhi koi customer-confirmed project admin approval ka wait nahi kar raha.
+              </p>
+            </div>
+          `}
+        </div>
+      </div>
+    `;
+
+    document.getElementById('refresh-reviews')
+      .addEventListener('click', render);
+
+    view.querySelectorAll('[data-review-action]').forEach(button => {
+      button.addEventListener('click', async () => {
+        const id = button.dataset.reviewId;
+        const action = button.dataset.reviewAction;
+
+        const card = button.closest('[data-review-card]');
+        const note = card.querySelector('[data-admin-note]').value.trim();
+
+        if ((action === 'reject' || action === 'changes') && !note) {
+          showError('Reject ya Request Changes ke liye Admin Notes likhna zaroori hai.');
+          return;
+        }
+
+        let updateData;
+
+        if (action === 'approve') {
+          updateData = {
+            status: 'approved',
+            admin_approved: true,
+            admin_notes: note || null,
+            updated_at: new Date().toISOString()
+          };
+        } else if (action === 'reject') {
+          updateData = {
+            status: 'cancelled',
+            admin_approved: false,
+            admin_notes: note,
+            updated_at: new Date().toISOString()
+          };
+        } else if (action === 'changes') {
+          updateData = {
+            status: 'on_hold',
+            admin_approved: false,
+            admin_notes: note,
+            updated_at: new Date().toISOString()
+          };
+        } else {
+          return;
+        }
+
+        const actionNames = {
+          approve: 'approve',
+          reject: 'reject',
+          changes: 'request changes for'
+        };
+
+        const confirmationMessages = {
+          approve: 'Approve this project? It will move to Project Pipeline.',
+          reject: 'Reject this project? It will be marked as cancelled.',
+          changes: 'Request changes? This project will be placed on hold.'
+        };
+
+        if (!confirm(confirmationMessages[action])) {
+          return;
+        }
+
+        button.disabled = true;
+        showMessage('Updating project review...');
+
+        try {
+          const { data, error } = await sb
+            .from('agent_workflows')
+            .update(updateData)
+            .eq('id', id)
+            .eq('status', 'awaiting_admin_approval')
+            .select('id');
+
+          if (error) throw error;
+
+          
+if (!data || data.length === 0) {
+  throw new Error(
+    'Project update nahi hua. Status ya admin database permissions check karein.'
+  );
+}
+
+// =====================================
+// APPROVAL EMAIL NOTIFICATION
+// =====================================
+
+let notificationMessage = '';
+
+if (action === 'approve') {
+  try {
+    const { data: notificationData, error: notificationError } =
+      await sb.functions.invoke(
+        'phoonex-approval-notification',
+        {
+          body: {
+            workflow_id: id
+          }
+        }
+      );
+
+    if (notificationError) {
+      console.error(
+        'Approval email failed:',
+        notificationError
+      );
+
+      notificationMessage =
+        'Project approved, lekin email notification fail ho gayi.';
+    } else if (notificationData?.success) {
+      notificationMessage =
+        'Project approved aur PHOONEX notification email sent successfully.';
+    } else {
+      notificationMessage =
+        'Project approved, lekin email notification confirm nahi hui.';
+    }
+
+  } catch (emailError) {
+    console.error('Email notification error:', emailError);
+
+    notificationMessage =
+      'Project approved, lekin email notification fail ho gayi.';
+  }
+}
+
+// Refresh dashboard
+await render();
+
+// Final status
+if (action === 'approve') {
+  showMessage(notificationMessage);
+} else {
+  showMessage('Project review updated successfully.');
+}
+
+
+        } catch (error) {
+          button.disabled = false;
+          showError(error.message || 'Project review update nahi ho paya.');
+        }
+      });
+    });
+  }
+  
+  // =====================================
+  // ON HOLD PROJECTS
+  // =====================================
+
+  
+async function renderOnHold() {
+  const { data, error } = await sb
+    .from('agent_workflows')
+    .select('*')
+    .eq('status', 'on_hold')
+    .order('updated_at', { ascending: false });
+
+  if (error) throw error;
+
+  const projects = data || [];
+
+  view.innerHTML = `
+    <div class="content-panel">
+      <h2>On Hold Projects</h2>
+
+      <p class="muted-small">
+        Ye woh projects hain jinmein admin ne changes request kiye hain.
+      </p>
+
+      <p><strong>On Hold Projects: ${projects.length}</strong></p>
+
+      <button class="secondary" id="refresh-onhold">
+        Refresh Projects
+      </button>
+
+      <div style="margin-top:20px">
+        ${projects.map(item => `
+          <div
+            class="content-panel"
+            data-onhold-card
+            style="margin-bottom:20px;border:1px solid #24415e"
+          >
+            <h3>${esc(item.project_title || 'Untitled Project')}</h3>
+
+            <p><strong>Customer:</strong>
+              ${esc(item.customer_name || 'Not provided')}
+            </p>
+
+            <p><strong>Email:</strong>
+              ${esc(item.customer_email || 'Not provided')}
+            </p>
+
+            <p><strong>Phone:</strong>
+              ${esc(item.customer_phone || 'Not provided')}
+            </p>
+
+            <p><strong>Service:</strong>
+              ${esc(item.service_type || 'Not specified')}
+            </p>
+
+            <hr style="border-color:#24415e;margin:15px 0">
+
+            <h4>Admin Change Request / Notes</h4>
+
+            <div style="
+              white-space:pre-wrap;
+              overflow-wrap:anywhere;
+              padding:12px;
+              background:#0b1b30;
+              border-radius:8px;
+              line-height:1.7;
+            ">${esc(item.admin_notes || 'No admin notes available.')}</div>
+
+            <p style="margin-top:15px">
+              <strong>Last Updated:</strong>
+              ${esc(item.updated_at
+                ? new Date(item.updated_at).toLocaleString()
+                : 'Not available')}
+            </p>
+
+            <button
+              class="primary"
+              data-recover-workflow="${esc(item.id)}"
+              style="margin-top:12px"
+            >Recover Customer Chat</button>
+
+            <div data-recovery-output style="margin-top:12px"></div>
+
+            <p class="muted-small">
+              Customer revised summary ko YES se confirm karega,
+              tab project automatically Project Reviews mein wapas aayega.
+            </p>
+          </div>
+        `).join('') || `
+          <div class="content-panel">
+            <h3>No On Hold Projects</h3>
+            <p class="muted-small">
+              Abhi koi project changes ke liye hold par nahi hai.
+            </p>
+          </div>
+        `}
+      </div>
+    </div>
+  `;
+
+  document.getElementById('refresh-onhold')
+    .addEventListener('click', render);
+
+  view.querySelectorAll('[data-recover-workflow]').forEach(button => {
+    button.addEventListener('click', async () => {
+      const workflowId = button.dataset.recoverWorkflow;
+      const card = button.closest('[data-onhold-card]');
+      const output = card.querySelector('[data-recovery-output]');
+
+      if (!confirm('Is On Hold conversation ka recovery link generate karein?')) {
+        return;
+      }
+
+      button.disabled = true;
+      showMessage('Secure recovery link generate ho raha hai...');
+
+      try {
+        const { data, error } = await sb.functions.invoke(
+          'phoonex-recover-workflow',
+          {
+            body: {
+              workflow_id: workflowId
+            }
+          }
+        );
+
+        if (error) throw error;
+
+        if (!data?.success || !data?.access_token) {
+          throw new Error(data?.error || 'Recovery link generate nahi hua.');
+        }
+
+        const siteBaseUrl = new URL('../', window.location.href).href;
+
+        const recoveryLink =
+          `${siteBaseUrl}#pho_workflow=${encodeURIComponent(workflowId)}` +
+          `&pho_token=${encodeURIComponent(data.access_token)}`;
+
+        output.innerHTML = `
+          <label>Customer Recovery Link</label>
+          <textarea
+            data-recovery-link
+            readonly
+            rows="4"
+            style="width:100%;box-sizing:border-box;margin:8px 0"
+          ></textarea>
+          <button class="secondary" data-copy-recovery>
+            Copy Recovery Link
+          </button>
+        `;
+
+        output.querySelector('[data-recovery-link]').value = recoveryLink;
+
+        output.querySelector('[data-copy-recovery]')
+          .addEventListener('click', async () => {
+            const textarea = output.querySelector('[data-recovery-link]');
+            textarea.select();
+
+            try {
+              await navigator.clipboard.writeText(recoveryLink);
+              showMessage('Recovery link copied successfully.');
+            } catch {
+              showMessage('Link selected hai. Copy option use karein.');
+            }
+          });
+
+        showMessage(
+          'Recovery link generated. Ise customer ke saath securely share karein.'
+        );
+
+      } catch (error) {
+        showError(error.message || 'Recovery failed.');
+        button.disabled = false;
+      }
+    });
+  });
+}
+
+  
+
+
+  // =====================================
+  // PROJECT BUILDING PIPELINE
+  // =====================================
+
+  async function renderPipeline() {
+    const { data, error } = await sb
+      .from('agent_workflows')
+      .select('*')
+      .eq('admin_approved', true)
+      .in('status', pipelineStatuses)
+      .order('updated_at', { ascending: false });
+
+    if (error) throw error;
+
+    const projects = data || [];
+
+    view.innerHTML = `
+      <div class="content-panel">
+        <h2>Project Building Pipeline</h2>
+
+        <p class="muted-small">
+          Approved projects ka development stage, tracking aur progress yahan manage karein.
+        </p>
+
+        <p><strong>Active Projects: ${projects.length}</strong></p>
+
+        <button class="secondary" id="refresh-pipeline">
+          Refresh Pipeline
+        </button>
+        <div class="content-panel" style="margin-top:20px;border:1px solid #22c55e">
+  <h3>PHOONEX AI Agent Control Center</h3>
+
+  <p class="muted-small">
+    Customer enquiries scan karein aur approved project ka development start karein.
+  </p>
+
+  <button class="secondary" id="pho-agent-scan">
+    Scan Customer Leads
+  </button>
+
+  <button class="primary" id="pho-agent-build" style="margin-left:8px">
+    Build Next Approved Project
+  </button>
+
+  <pre id="pho-agent-output"
+    style="white-space:pre-wrap;overflow-wrap:anywhere;margin-top:15px"></pre>
+</div>
+
+        <div style="margin-top:20px">
+          ${projects.map(item => {
+            const progress = Math.max(
+              0,
+              Math.min(100, Number(item.progress_percentage) || 0)
+            );
+
+            const startedDate = item.development_started_at
+              ? String(item.development_started_at).slice(0, 10)
+              : '';
+
+            const completionDate = item.estimated_completion_date
+              ? String(item.estimated_completion_date).slice(0, 10)
+              : '';
+
+            return `
+              <div
+                class="content-panel"
+                data-project-card
+                style="margin-bottom:22px;border:1px solid #24415e"
+              >
+                <h3>${esc(item.project_title || 'Untitled Project')}</h3>
+
+                <p><strong>Customer:</strong>
+                  ${esc(item.customer_name || 'Not provided')}
+                </p>
+
+                <p><strong>Email:</strong>
+                  ${esc(item.customer_email || 'Not provided')}
+                </p>
+
+                <p><strong>Phone:</strong>
+                  ${esc(item.customer_phone || 'Not provided')}
+                </p>
+
+                <p><strong>Service:</strong>
+                  ${esc(item.service_type || 'Not specified')}
+                </p>
+
+                <p><strong>Current Status:</strong>
+                  ${esc(item.status || 'Not available')}
+                </p>
+                 <div style="margin:15px 0">
+                  <button
+                    class="secondary"
+                    data-generate-tracking="${esc(item.id)}"
+                   >Generate Tracking Link</button>
+
+                   <div data-tracking-output style="margin-top:12px"></div>
+
+                    <hr style="border-color:#24415e;margin:16px 0">
+
+                    <h4>PHOONEX AI Developer</h4>
+
+                  <button
+                    class="primary"
+                    data-ai-develop="${esc(item.id)}"
+                   >Generate Development Draft</button>
+
+                  <div
+                    data-ai-developer-output
+                    style="margin-top:12px;overflow-wrap:anywhere"
+               ></div>
+              </div>
+
+                <hr style="border-color:#24415e;margin:16px 0">
+
+                <h4>Project Stage</h4>
+
+                <select
+                  data-pipeline-status
+                  style="width:100%;margin:8px 0"
+                >
+                  ${pipelineStatuses.map(status => `
+                    <option
+                      value="${status}"
+                      ${item.status === status ? 'selected' : ''}
+                    >${status.replaceAll('_', ' ').toUpperCase()}</option>
+                  `).join('')}
+                </select>
+
+                <button
+                  class="primary"
+                  data-stage-save="${esc(item.id)}"
+                >Save Project Stage</button>
+
+                <hr style="border-color:#24415e;margin:18px 0">
+
+                <h4>Development Tracking</h4>
+
+                <label>Development Started Date</label>
+                <input
+                  type="date"
+                  data-started-date
+                  value="${esc(startedDate)}"
+                  style="width:100%;box-sizing:border-box;margin:7px 0 12px"
+                >
+
+                <label>Estimated Completion Date</label>
+                <input
+                  type="date"
+                  data-completion-date
+                  value="${esc(completionDate)}"
+                  style="width:100%;box-sizing:border-box;margin:7px 0 12px"
+                >
+
+                <label>Development Notes</label>
+                <textarea
+                  data-development-notes
+                  rows="3"
+                  maxlength="3000"
+                  placeholder="Development progress ke notes..."
+                  style="width:100%;box-sizing:border-box;margin:7px 0 12px"
+                >${esc(item.development_notes || '')}</textarea>
+
+                <label>Testing Notes</label>
+                <textarea
+                  data-testing-notes
+                  rows="3"
+                  maxlength="3000"
+                  placeholder="Testing ke notes..."
+                  style="width:100%;box-sizing:border-box;margin:7px 0 12px"
+                >${esc(item.testing_notes || '')}</textarea>
+
+                <button
+                  class="secondary"
+                  data-tracking-save="${esc(item.id)}"
+                >Save Development Tracking</button>
+
+                <hr style="border-color:#24415e;margin:18px 0">
+
+                <h4>Project Progress</h4>
+
+                <div style="
+                  width:100%;
+                  height:12px;
+                  background:#172b43;
+                  border-radius:20px;
+                  overflow:hidden;
+                  margin:12px 0;
+                ">
+                  <div
+                    data-progress-bar
+                    style="
+                      width:${progress}%;
+                      height:100%;
+                      background:#22c55e;
+                      border-radius:20px;
+                      transition:width .3s ease;
+                    "
+                  ></div>
+                </div>
+
+                <p>
+                  <strong>Progress:</strong>
+                  <span data-progress-label>${progress}%</span>
+                </p>
+
+                <label>Update Progress (0–100)</label>
+
+                <input
+                  type="number"
+                  min="0"
+                  max="100"
+                  step="1"
+                  data-progress-input
+                  value="${progress}"
+                  style="width:100%;box-sizing:border-box;margin:8px 0 12px"
+                >
+
+                <button
+                  class="primary"
+                  data-progress-save="${esc(item.id)}"
+                >Save Project Progress</button>
+
+                <p class="muted-small" style="margin-top:14px">
+                  Last Updated:
+                  ${esc(item.updated_at
+                    ? new Date(item.updated_at).toLocaleString()
+                    : 'Not available')}
+                </p>
+              </div>
+            `;
+          }).join('') || `
+            <div class="content-panel">
+              <h3>No Approved Projects</h3>
+              <p class="muted-small">
+                Abhi pipeline mein koi approved project nahi hai.
+              </p>
+            </div>
+          `}
+        </div>
+      </div>
+    `;
+
+    document.getElementById('refresh-pipeline')
+      .addEventListener('click', render)
+    // =====================================
+// PHOONEX AI AGENT CONTROLS
+// =====================================
+
+const agentOutput = view.querySelector('#pho-agent-output');
+const scanButton = view.querySelector('#pho-agent-scan');
+const buildButton = view.querySelector('#pho-agent-build');
+
+async function runPhoonexAgent(action, button) {
+  if (!agentOutput || !button) {
+    showError('AI Agent controls page par nahi mile.');
+    return;
+  }
+
+  button.disabled = true;
+  agentOutput.textContent = 'PHOONEX AI Agent is working...';
+  showMessage('PHOONEX AI Agent request started...');
+
+  try {
+    const { data, error } = await sb.functions.invoke(
+      'phoonex-ai-agent',
+      {
+        body: { action }
+      }
+    );
+
+    if (error) throw error;
+    if (!data) throw new Error('AI Agent response nahi mila.');
+
+    agentOutput.textContent = JSON.stringify(data, null, 2);
+    showMessage('PHOONEX AI Agent response received.');
+
+  } catch (error) {
+    let message = error.message || 'AI Agent request failed.';
+
+    if (error.context && typeof error.context.clone === 'function') {
+      try {
+        message = await error.context.clone().text() || message;
+      } catch (_) {}
+    }
+
+    agentOutput.textContent = message;
+    showError('AI Agent request failed. Details neeche hain.');
+
+  } finally {
+    button.disabled = false;
+  }
+}
+
+scanButton?.addEventListener('click', () => {
+  runPhoonexAgent('scan', scanButton);
+});
+
+buildButton?.addEventListener('click', () => {
+  if (!confirm(
+    'Approved project ka private development draft generate karna hai?'
+  )) return;
+
+  runPhoonexAgent('build_next', buildButton);
+});
+     // GENERATE SECURE PROJECT TRACKING LINK
+view.querySelectorAll('[data-generate-tracking]').forEach(button => {
+  button.addEventListener('click', async () => {
+    const workflowId = button.dataset.generateTracking;
+    const card = button.closest('[data-project-card]');
+    const output = card.querySelector('[data-tracking-output]');
+
+    if (!confirm('Is project ka secure customer tracking link generate karein?')) {
+      return;
+    }
+
+    button.disabled = true;
+    showMessage('Secure tracking link generate ho raha hai...');
+
+    try {
+      const { data, error } = await sb.functions.invoke(
+        'phoonex-generate-tracking-link',
+        {
+          body: {
+            workflow_id: workflowId
+          }
+        }
+      );
+
+      if (error) throw error;
+
+      if (!data?.success || !data?.tracking_token) {
+        throw new Error(
+          data?.error || 'Tracking link generate nahi hua.'
+        );
+      }
+
+      const siteBaseUrl = new URL('../', window.location.href).href;
+
+      const trackingLink =
+        `${siteBaseUrl}track-project.html#workflow_id=${encodeURIComponent(workflowId)}` +
+        `&tracking_token=${encodeURIComponent(data.tracking_token)}`;
+
+      output.innerHTML = `
+        <label>Customer Project Tracking Link</label>
+
+        <textarea
+          data-tracking-link
+          readonly
+          rows="4"
+          style="width:100%;box-sizing:border-box;margin:8px 0"
+        ></textarea>
+
+        <button class="secondary" data-copy-tracking>
+          Copy Tracking Link
+        </button>
+      `;
+
+      output.querySelector('[data-tracking-link]').value = trackingLink;
+
+      output.querySelector('[data-copy-tracking]')
+        .addEventListener('click', async () => {
+          const textarea = output.querySelector('[data-tracking-link]');
+          textarea.select();
+
+          try {
+            await navigator.clipboard.writeText(trackingLink);
+            showMessage('Tracking link copied successfully.');
+          } catch {
+            showMessage('Link selected hai. Copy option use karein.');
+          }
+        });
+
+      showMessage(
+        'Secure tracking link generated. Customer ke saath share karein.'
+      );
+
+    } catch (error) {
+      showError(error.message || 'Tracking link generate nahi hua.');
+      button.disabled = false;
+    }
+  });
+});
+    // =====================================
+// PHOONEX AI DEVELOPER
+// =====================================
+
+view.querySelectorAll('[data-ai-develop]').forEach(button => {
+  button.addEventListener('click', async () => {
+    const workflowId = button.dataset.aiDevelop;
+    const card = button.closest('[data-project-card]');
+    const output = card.querySelector('[data-ai-developer-output]');
+
+    if (!confirm('PHOONEX AI Developer ko is approved project ka development draft generate karne dein?')) {
+      return;
+    }
+
+    button.disabled = true;
+    showMessage('PHOONEX AI Developer project analyse kar raha hai...');
+
+    output.textContent = 'AI development draft generate ho raha hai.';
+
+    try {
+      const { data, error } = await sb.functions.invoke(
+        'phoonex-ai-developer',
+        {
+          body: {
+            workflow_id: workflowId,
+            task: 'Analyse the approved project requirements. Create a development plan, project files, dependencies and testing checklist. Do not deploy anything.'
+          }
+        }
+      );
+
+      if (error) throw error;
+
+      if (!data) {
+        throw new Error('AI Developer se response nahi mila.');
+      }
+
+      output.textContent = JSON.stringify(data, null, 2);
+
+      showMessage('AI Developer ka response receive ho gaya.');
+
+   } catch (error) {
+      let message = error.message || 'Development draft failed.';
+
+      if (error.context && typeof error.context.clone === 'function') {
+        try {
+          const responseText = await error.context.clone().text();
+
+          if (responseText) {
+            try {
+              const details = JSON.parse(responseText);
+              message = JSON.stringify(details, null, 2);
+            } catch {
+              message = responseText;
+            }
+          }
+        } catch (readError) {
+          console.error('Could not read function error:', readError);
+        }
+      }
+
+      output.textContent = message;
+      showError('AI Developer request failed. Details are shown below.');
+    } finally {
+      button.disabled = false;
+    }
+  });
+});
+
+    // SAVE PROJECT STAGE
+    view.querySelectorAll('[data-stage-save]').forEach(button => {
+      button.addEventListener('click', async () => {
+        const card = button.closest('[data-project-card]');
+        const status = card.querySelector('[data-pipeline-status]').value;
+
+        if (!pipelineStatuses.includes(status)) {
+          showError('Invalid project stage.');
+          return;
+        }
+
+        button.disabled = true;
+        showMessage('Updating project stage...');
+
+        try {
+          const { data, error } = await sb
+            .from('agent_workflows')
+            .update({
+              status,
+              progress_percentage: {
+                approved: 10,
+                building: 25,
+                testing: 70,
+                ready_for_review: 90,
+                delivered: 100
+              }[status] ?? Number(
+                card.querySelector('[data-progress-input]').value
+              ) ?? 0,
+              updated_at: new Date().toISOString()
+            })
+            .eq('id', button.dataset.stageSave)
+            .eq('admin_approved', true)
+            .select('id');
+
+          if (error) throw error;
+
+          if (!data || data.length === 0) {
+            throw new Error('Project stage update nahi hua. Permissions check karein.');
+          }
+
+          showMessage('Project stage updated successfully.');
+          await render();
+
+        } catch (error) {
+          button.disabled = false;
+          showError(error.message || 'Project stage update nahi ho paya.');
+        }
+      });
+    });
+
+    // SAVE DEVELOPMENT TRACKING
+    view.querySelectorAll('[data-tracking-save]').forEach(button => {
+      button.addEventListener('click', async () => {
+        const card = button.closest('[data-project-card]');
+
+        const startedDate =
+          card.querySelector('[data-started-date]').value || null;
+
+        const completionDate =
+          card.querySelector('[data-completion-date]').value || null;
+
+        const developmentNotes =
+          card.querySelector('[data-development-notes]').value.trim();
+
+        const testingNotes =
+          card.querySelector('[data-testing-notes]').value.trim();
+
+        if (startedDate && completionDate && completionDate < startedDate) {
+          showError('Completion date, start date se pehle nahi ho sakti.');
+          return;
+        }
+
+        button.disabled = true;
+        showMessage('Saving development tracking...');
+
+        try {
+          const { data, error } = await sb
+            .from('agent_workflows')
+            .update({
+              development_started_at: startedDate,
+              estimated_completion_date: completionDate,
+              development_notes: developmentNotes || null,
+              testing_notes: testingNotes || null,
+              updated_at: new Date().toISOString()
+            })
+            .eq('id', button.dataset.trackingSave)
+            .eq('admin_approved', true)
+            .select('id');
+
+          if (error) throw error;
+
+          if (!data || data.length === 0) {
+            throw new Error('Tracking save nahi hui. Permissions check karein.');
+          }
+
+          showMessage('Development tracking saved successfully.');
+          button.disabled = false;
+
+        } catch (error) {
+          button.disabled = false;
+          showError(error.message || 'Development tracking save nahi hui.');
+        }
+      });
+    });
+
+    // SAVE PROJECT PROGRESS
+    view.querySelectorAll('[data-progress-save]').forEach(button => {
+      button.addEventListener('click', async () => {
+        const card = button.closest('[data-project-card]');
+        const input = card.querySelector('[data-progress-input]');
+        const progress = Number(input.value);
+
+        if (
+          input.value.trim() === '' ||
+          !Number.isInteger(progress) ||
+          progress < 0 ||
+          progress > 100
+        ) {
+          showError('Progress 0 se 100 ke beech whole number hona chahiye.');
+          return;
+        }
+
+        button.disabled = true;
+        showMessage('Saving project progress...');
+
+        try {
+          const { data, error } = await sb
+            .from('agent_workflows')
+            .update({
+              progress_percentage: progress,
+              updated_at: new Date().toISOString()
+            })
+            .eq('id', button.dataset.progressSave)
+            .eq('admin_approved', true)
+            .select('id');
+
+          if (error) throw error;
+
+          if (!data || data.length === 0) {
+            throw new Error('Progress save nahi hua. Permissions check karein.');
+          }
+
+          card.querySelector('[data-progress-bar]').style.width =
+            progress + '%';
+
+          card.querySelector('[data-progress-label]').textContent =
+            progress + '%';
+
+          showMessage('Project progress saved successfully.');
+          button.disabled = false;
+
+        } catch (error) {
+          button.disabled = false;
+          showError(error.message || 'Progress save nahi ho paya.');
+        }
+      });
+    });
+  }
+  // =====================================
+// AI PROJECT DRAFTS
+// =====================================
+
+async function renderAIDrafts() {
+  const { data, error } = await sb
+    .from('ai_project_drafts')
+    .select('id, workflow_id, project_title, version, status, file_count, created_at')
+    .order('created_at', { ascending: false });
+
+  if (error) throw error;
+
+  const drafts = data || [];
+
+  view.innerHTML = `
+    <div class="content-panel">
+      <h2>AI Project Drafts</h2>
+
+      <p class="muted-small">
+        PHOONEX AI Developer द्वारा generate और privately saved projects.
+      </p>
+
+      <p><strong>Total Saved Drafts: ${drafts.length}</strong></p>
+
+      <button class="secondary" id="refresh-ai-drafts">
+        Refresh Drafts
+      </button>
+
+      <div style="margin-top:20px">
+        ${drafts.map(item => `
+          <div class="content-panel"
+            style="margin-bottom:18px;border:1px solid #24415e">
+
+            <h3>${esc(item.project_title)}</h3>
+
+            <p><strong>Version:</strong> ${esc(item.version)}</p>
+
+            <p><strong>Files:</strong> ${esc(item.file_count)}</p>
+
+            <p><strong>Status:</strong> ${esc(item.status)}</p>
+
+            <p><strong>Workflow ID:</strong>
+              <span style="overflow-wrap:anywhere">
+                ${esc(item.workflow_id)}
+              </span>
+            </p>
+
+            <p><strong>Saved:</strong>
+              ${esc(item.created_at
+                ? new Date(item.created_at).toLocaleString()
+                : 'Not available')}
+            </p>
+
+            <button class="primary"
+              data-download-draft="${esc(item.id)}">
+              Download Project ZIP
+            </button>
+
+            <p class="muted-small">
+              ZIP download button agle step mein activate hoga.
+            </p>
+          </div>
+        `).join('') || `
+          <div class="content-panel">
+            <h3>No AI Drafts Found</h3>
+            <p class="muted-small">
+              Abhi koi project AI Developer se save nahi hua.
+            </p>
+          </div>
+        `}
+      </div>
+    </div>
+  `;
+
+  document.getElementById('refresh-ai-drafts')
+    .addEventListener('click', render);
+  // =====================================
+// DOWNLOAD AI PROJECT ZIP
+// =====================================
+
+view.querySelectorAll('[data-download-draft]').forEach(button => {
+  button.addEventListener('click', async () => {
+    const draftId = button.dataset.downloadDraft;
+
+    button.disabled = true;
+    showMessage('Project ZIP download prepare ho raha hai...');
+
+    try {
+      const { data: sessionData, error: sessionError } =
+        await sb.auth.getSession();
+
+      if (sessionError) throw sessionError;
+
+      const session = sessionData?.session;
+
+      if (!session?.access_token) {
+        throw new Error('Admin session expire ho gayi. Dobara login karein.');
+      }
+
+      const response = await fetch(
+        `${window.PHOONEX_CONFIG.supabaseUrl}/functions/v1/phoonex-download-draft`,
+        {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${session.access_token}`,
+            'apikey': window.PHOONEX_CONFIG.supabasePublishableKey
+          },
+          body: JSON.stringify({
+            draft_id: draftId
+          })
+        }
+      );
+
+      if (!response.ok) {
+        const errorText = await response.text();
+        let errorMessage = errorText;
+
+        try {
+          const errorData = JSON.parse(errorText);
+          errorMessage = errorData.error || errorData.message || errorText;
+        } catch {}
+
+        throw new Error(errorMessage || 'ZIP download failed.');
+      }
+
+      const blob = await response.blob();
+
+      if (!blob.size) {
+        throw new Error('Downloaded ZIP file empty hai.');
+      }
+
+      const disposition =
+        response.headers.get('Content-Disposition') || '';
+
+      const filenameMatch =
+        disposition.match(/filename="?([^";]+)"?/i);
+
+      const filename =
+        filenameMatch?.[1] || `PHOONEX-Project-${draftId}.zip`;
+
+      const downloadUrl = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+
+      link.href = downloadUrl;
+      link.download = filename;
+
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+
+      setTimeout(() => URL.revokeObjectURL(downloadUrl), 60000);
+
+      showMessage('Project ZIP download start ho gaya.');
+
+    } catch (error) {
+      console.error('ZIP download error:', error);
+      showError(error.message || 'ZIP download nahi ho paya.');
+    } finally {
+      button.disabled = false;
+    }
+  });
+});
+}
+
+  // =====================================
+  // MAIN RENDER FUNCTION
+  // =====================================
+
+  async function render() {
+    updateNavigation();
+
+    if (!sb) return;
+
+    showMessage('Loading...');
+
+    try {
+      if (current === 'overview') {
+        const [enquiries, services, projects] = await Promise.all([
+          count('enquiries'),
+          count('services'),
+          count('projects')
+        ]);
+
+        view.innerHTML = `
+          <div class="cards">
+            <div class="stat">
+              <span>Total enquiries</span>
+              <strong>${enquiries}</strong>
+            </div>
+
+            <div class="stat">
+              <span>Services</span>
+              <strong>${services}</strong>
+            </div>
+
+            <div class="stat">
+              <span>Projects</span>
+              <strong>${projects}</strong>
+            </div>
+          </div>
+
+          <div class="content-panel">
+            <h2>Welcome to PHOONEX</h2>
+            <p class="muted-small">
+              Use navigation to manage enquiries, project reviews, services and projects.
+            </p>
+          </div>
+        `;
+
+      } else if (current === 'enquiries') {
+        const { data, error } = await sb
+          .from('enquiries')
+          .select('*')
+          .order('created_at', { ascending: false })
+          .limit(100);
+
+        if (error) throw error;
+
+        view.innerHTML = `
+          <div class="content-panel">
+            <h2>Customer enquiries</h2>
+
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Date</th>
+                    <th>Customer</th>
+                    <th>Message</th>
+                    <th>Status</th>
+                    <th>Action</th>
+                  </tr>
+                </thead>
+
+                <tbody>
+                  ${(data || []).map(item => `
+                    <tr>
+                      <td>
+                        ${esc(item.created_at
+                          ? new Date(item.created_at).toLocaleDateString()
+                          : '')}
+                      </td>
+
+                      <td>
+                        ${esc(item.name)}<br>
+                        ${esc(item.email)}<br>
+                        ${esc(item.phone)}
+                      </td>
+
+                      <td>
+                        ${esc(item.subject)}<br>
+                        ${esc(item.message)}
+                      </td>
+
+                      <td>${esc(item.status)}</td>
+
+                      <td>
+                        <select data-status="${esc(item.id)}">
+                          <option value="new" ${item.status === 'new' ? 'selected' : ''}>new</option>
+                          <option value="contacted" ${item.status === 'contacted' ? 'selected' : ''}>contacted</option>
+                          <option value="completed" ${item.status === 'completed' ? 'selected' : ''}>completed</option>
+                        </select>
+
+                        <button
+                          class="secondary"
+                          data-save-status="${esc(item.id)}"
+                        >Save</button>
+                      </td>
+                    </tr>
+                  `).join('') || `
+                    <tr><td colspan="5">No enquiries yet.</td></tr>
+                  `}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        `;
+
+        view.querySelectorAll('[data-save-status]').forEach(button => {
+          button.addEventListener('click', async () => {
+            button.disabled = true;
+
+            try {
+              const id = button.dataset.saveStatus;
+
+              const status = view.querySelector(
+                `[data-status="${CSS.escape(id)}"]`
+              ).value;
+
+              const { error } = await sb
+                .from('enquiries')
+                .update({ status })
+                .eq('id', id);
+
+              if (error) throw error;
+
+              showMessage('Enquiry status updated.');
+
+            } catch (error) {
+              showError(error.message || 'Enquiry status update nahi hua.');
+            } finally {
+              button.disabled = false;
+            }
+          });
+        });
+
+      } else if (current === 'reviews') {
+        await renderReviews();
+
+      } else if (current === 'pipeline') {
+        await renderPipeline();
+        
+      } else if (current === 'onhold') {
+        await renderOnHold();
+        
+      } else if (current === 'ai-drafts') {
+        await renderAIDrafts();
+
+      } else {
+        const table = current;
+        const isServices = current === 'services';
+
+        const { data, error } = await sb
+          .from(table)
+          .select('*')
+          .order('created_at', { ascending: false })
+          .limit(100);
+
+        if (error) throw error;
+
+        view.innerHTML = `
+          <div class="content-panel">
+            <h2>Manage ${current}</h2>
+
+            <form id="item-form" class="form-grid">
+              <input
+                name="title"
+                required
+                maxlength="150"
+                placeholder="Title"
+              >
+
+              ${!isServices ? `
+                <input name="project_url" placeholder="Project URL">
+
+                <label>
+                  Project Image (Maximum 5 MB)
+                  <input type="file" name="image" accept="image/*">
+                </label>
+              ` : ''}
+
+              <textarea
+                name="description"
+                rows="2"
+                placeholder="Description"
+              ></textarea>
+
+              <label>
+                <input type="checkbox" name="is_published">
+                Publish publicly
+              </label>
+
+              <button class="primary" type="submit">
+                Add ${isServices ? 'service' : 'project'}
+              </button>
+
+              <button
+                class="secondary"
+                type="button"
+                id="cancel-edit"
+                hidden
+              >Cancel Edit</button>
+            </form>
+
+            <hr style="border-color:#24415e;margin:22px 0">
+
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    ${!isServices ? '<th>Image</th>' : ''}
+                    <th>Title</th>
+                    <th>Description</th>
+                    <th>Published</th>
+                    <th>Action</th>
+                  </tr>
+                </thead>
+
+                <tbody>
+                  ${(data || []).map(item => `
+                    <tr>
+                      ${!isServices ? `
+                        <td>
+                          ${item.image_url ? `
+                            <img
+                              src="${esc(item.image_url)}"
+                              alt="${esc(item.title)}"
+                              style="width:75px;height:55px;object-fit:cover;border-radius:6px"
+                            >
+                          ` : 'No image'}
+                        </td>
+                      ` : ''}
+
+                      <td>${esc(item.title)}</td>
+                      <td>${esc(item.description || item.project_url)}</td>
+                      <td>${item.is_published ? 'Yes' : 'No'}</td>
+
+                      <td>
+                        <button
+                          class="secondary"
+                          data-edit="${esc(item.id)}"
+                        >Edit</button>
+
+                        <button
+                          class="danger"
+                          data-delete="${esc(item.id)}"
+                        >Delete</button>
+                      </td>
+                    </tr>
+                  `).join('') || `
+                    <tr>
+                      <td colspan="${isServices ? '4' : '5'}">
+                        No items yet.
+                      </td>
+                    </tr>
+                  `}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        `;
+
+        const form = document.getElementById('item-form');
+        const submitButton = form.querySelector('[type="submit"]');
+        const cancelButton = document.getElementById('cancel-edit');
+
+        // ADD OR UPDATE
+        form.addEventListener('submit', async event => {
+          event.preventDefault();
+
+          submitButton.disabled = true;
+
+          try {
+            const formData = new FormData(form);
+
+            const row = {
+              title: formData.get('title').trim(),
+              description: formData.get('description')?.trim() || null,
+              is_published: formData.has('is_published')
+            };
+
+            if (!isServices) {
+              row.project_url =
+                formData.get('project_url')?.trim() || null;
+
+              const imageFile = formData.get('image');
+
+              if (imageFile && imageFile.size > 0) {
+                showMessage('Image uploading...');
+                row.image_url = await uploadProjectImage(imageFile);
+              }
+            }
+
+            let result;
+
+            if (editingItemId !== null) {
+              result = await sb
+                .from(table)
+                .update(row)
+                .eq('id', editingItemId);
+            } else {
+              result = await sb
+                .from(table)
+                .insert(row);
+            }
+
+            if (result.error) throw result.error;
+
+            editingItemId = null;
+
+            showMessage(
+              isServices
+                ? 'Service saved successfully.'
+                : 'Project saved successfully.'
+            );
+
+            await render();
+
+          } catch (error) {
+            showError(error.message || 'Item save nahi ho paya.');
+            submitButton.disabled = false;
+          }
+        });
+
+        // EDIT
+        view.querySelectorAll('[data-edit]').forEach(button => {
+          button.addEventListener('click', () => {
+            const id = button.dataset.edit;
+
+            const item = data.find(
+              entry => String(entry.id) === String(id)
+            );
+
+            if (!item) return;
+
+            editingItemId = item.id;
+
+            form.elements.namedItem('title').value =
+              item.title || '';
+
+            form.elements.namedItem('description').value =
+              item.description || '';
+
+            form.elements.namedItem('is_published').checked =
+              !!item.is_published;
+
+            if (!isServices) {
+              form.elements.namedItem('project_url').value =
+                item.project_url || '';
+            }
+
+            submitButton.textContent = isServices
+              ? 'Update Service'
+              : 'Update Project';
+
+            cancelButton.hidden = false;
+
+            form.scrollIntoView({
+              behavior: 'smooth',
+              block: 'center'
+            });
+
+            showMessage('Editing: ' + item.title);
+          });
+        });
+
+        // CANCEL EDIT
+        cancelButton.addEventListener('click', () => {
+          editingItemId = null;
+          form.reset();
+
+          submitButton.textContent = isServices
+            ? 'Add service'
+            : 'Add project';
+
+          cancelButton.hidden = true;
+          showMessage('Edit cancelled.');
+        });
+
+        // DELETE
+        view.querySelectorAll('[data-delete]').forEach(button => {
+          button.addEventListener('click', async () => {
+            if (!confirm('Delete this item?')) return;
+
+            button.disabled = true;
+
+            try {
+              const { error } = await sb
+                .from(table)
+                .delete()
+                .eq('id', button.dataset.delete);
+
+              if (error) throw error;
+
+              if (String(editingItemId) === String(button.dataset.delete)) {
+                editingItemId = null;
+              }
+
+              showMessage('Item deleted.');
+              await render();
+
+            } catch (error) {
+              button.disabled = false;
+              showError(error.message || 'Item delete nahi ho paya.');
+            }
+          });
+        });
+      }
+
+      if (notice.textContent === 'Loading...') {
+        showMessage('');
+      }
+
+    } catch (error) {
+      showError(error.message || 'Data load nahi ho paya.');
+
+      view.innerHTML = `
+        <div class="content-panel">
+          <h2>Data load nahi hua</h2>
+          <p>${esc(
+            error.message ||
+            'Database permissions ya table columns check karein.'
+          )}</p>
+        </div>
+      `;
+    }
+  }
+
+  init();
+
+})();
