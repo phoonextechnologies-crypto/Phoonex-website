@@ -1,0 +1,20 @@
+{
+  "name": "phoonex-real-estate-crm",
+  "version": "1.0.0",
+  "description": "PHOONEX AI-powered Real Estate platform with Chatbot and CRM",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "concurrently \"node server.js\" \"npm run client\"",
+    "client": "cd client && npm start"
+  },
+  "dependencies": {
+    "express": "^4.19.2",
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.5",
+    "@supabase/supabase-js": "^2.39.8"
+  },
+  "devDependencies": {
+    "concurrently": "^8.2.2"
+  }
+}
