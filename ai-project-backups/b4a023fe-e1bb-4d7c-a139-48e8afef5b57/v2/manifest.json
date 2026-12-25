@@ -1,0 +1,79 @@
+{
+  "workflow_id": "b4a023fe-e1bb-4d7c-a139-48e8afef5b57",
+  "original_draft_id": "75bfb39d-2181-4951-84f6-a5edbadea624",
+  "repaired_draft_id": "dc0b5ba1-1aae-42e5-a1da-0d17d8f9d1cf",
+  "version": 2,
+  "files": [
+    {
+      "path": "package.json",
+      "purpose": "Root package.json configuration with dependencies and test scripts.",
+      "storage_path": "b4a023fe-e1bb-4d7c-a139-48e8afef5b57/v2/package.json",
+      "size_bytes": 413,
+      "content_type": "application/json"
+    },
+    {
+      "path": ".env.example",
+      "purpose": "Template for required environment variables including ALLOWED_ORIGINS.",
+      "storage_path": "b4a023fe-e1bb-4d7c-a139-48e8afef5b57/v2/.env.example",
+      "size_bytes": 303,
+      "content_type": "text/plain"
+    },
+    {
+      "path": "server.js",
+      "purpose": "Main server entry point delegating to src/app.js.",
+      "storage_path": "b4a023fe-e1bb-4d7c-a139-48e8afef5b57/v2/server.js",
+      "size_bytes": 169,
+      "content_type": "text/javascript"
+    },
+    {
+      "path": "src/app.js",
+      "purpose": "Express backend app with JWT validation, explicit role allowlist checks, CORS configuration, and API endpoints.",
+      "storage_path": "b4a023fe-e1bb-4d7c-a139-48e8afef5b57/v2/src/app.js",
+      "size_bytes": 4926,
+      "content_type": "text/javascript"
+    },
+    {
+      "path": "supabase/migrations/20260330000000_initial_schema.sql",
+      "purpose": "Supabase SQL migration creating tables, triggers, and RLS policies.",
+      "storage_path": "b4a023fe-e1bb-4d7c-a139-48e8afef5b57/v2/supabase/migrations/20260330000000_initial_schema.sql",
+      "size_bytes": 3084,
+      "content_type": "text/plain"
+    },
+    {
+      "path": "public/index.html",
+      "purpose": "Frontend single-page application interface adhering to PHOONEX branding and organic design guidelines.",
+      "storage_path": "b4a023fe-e1bb-4d7c-a139-48e8afef5b57/v2/public/index.html",
+      "size_bytes": 3169,
+      "content_type": "text/html"
+    },
+    {
+      "path": "test/app.test.js",
+      "purpose": "Automated backend test suite exercising health and routing logic.",
+      "storage_path": "b4a023fe-e1bb-4d7c-a139-48e8afef5b57/v2/test/app.test.js",
+      "size_bytes": 632,
+      "content_type": "text/javascript"
+    },
+    {
+      "path": "README.md",
+      "purpose": "Complete setup documentation and project overview.",
+      "storage_path": "b4a023fe-e1bb-4d7c-a139-48e8afef5b57/v2/README.md",
+      "size_bytes": 728,
+      "content_type": "text/markdown"
+    },
+    {
+      "path": "CODE_REVIEW.md",
+      "purpose": "AI-generated code review report and audit resolution log",
+      "storage_path": "b4a023fe-e1bb-4d7c-a139-48e8afef5b57/v2/CODE_REVIEW.md",
+      "size_bytes": 519,
+      "content_type": "text/markdown"
+    },
+    {
+      "path": "CODE_REPAIR_REPORT.md",
+      "purpose": "Existing draft repair report",
+      "storage_path": "b4a023fe-e1bb-4d7c-a139-48e8afef5b57/v2/CODE_REPAIR_REPORT.md",
+      "size_bytes": 1123,
+      "content_type": "text/markdown"
+    }
+  ],
+  "created_at": "2026-12-25T12:15:10.243Z"
+}
