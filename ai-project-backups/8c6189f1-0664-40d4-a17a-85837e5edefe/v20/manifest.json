@@ -1,0 +1,73 @@
+{
+  "workflow_id": "8c6189f1-0664-40d4-a17a-85837e5edefe",
+  "draft_id": "3a47c981-7e57-4da2-9030-8169d4b25fbf",
+  "project_title": "PHOONEX Real Estate Chatbot & Lead Management",
+  "version": 20,
+  "backed_up_at": "2026-12-25T09:37:52.025Z",
+  "files": [
+    {
+      "path": "package.json",
+      "purpose": "Node.js project definition and scripts",
+      "storage_path": "8c6189f1-0664-40d4-a17a-85837e5edefe/v20/package.json",
+      "size_bytes": 392,
+      "content_type": "application/json"
+    },
+    {
+      "path": ".env.example",
+      "purpose": "Environment variable template",
+      "storage_path": "8c6189f1-0664-40d4-a17a-85837e5edefe/v20/.env.example",
+      "size_bytes": 156,
+      "content_type": "text/plain"
+    },
+    {
+      "path": "src/db.js",
+      "purpose": "Supabase client with service‑role key for server‑side operations",
+      "storage_path": "8c6189f1-0664-40d4-a17a-85837e5edefe/v20/src/db.js",
+      "size_bytes": 303,
+      "content_type": "text/javascript"
+    },
+    {
+      "path": "src/server.js",
+      "purpose": "Express backend with JWT verification and lead CRUD",
+      "storage_path": "8c6189f1-0664-40d4-a17a-85837e5edefe/v20/src/server.js",
+      "size_bytes": 4482,
+      "content_type": "text/javascript"
+    },
+    {
+      "path": "src/migrations/20231101_init.sql",
+      "purpose": "SQL migration creating profiles, leads, and RLS policies",
+      "storage_path": "8c6189f1-0664-40d4-a17a-85837e5edefe/v20/src/migrations/20231101_init.sql",
+      "size_bytes": 2331,
+      "content_type": "text/plain"
+    },
+    {
+      "path": "public/index.html",
+      "purpose": "HTML entry point loading React via CDN",
+      "storage_path": "8c6189f1-0664-40d4-a17a-85837e5edefe/v20/public/index.html",
+      "size_bytes": 1346,
+      "content_type": "text/html"
+    },
+    {
+      "path": "src/frontend/App.jsx",
+      "purpose": "React frontend handling auth, lead CRUD, and WhatsApp link generation",
+      "storage_path": "8c6189f1-0664-40d4-a17a-85837e5edefe/v20/src/frontend/App.jsx",
+      "size_bytes": 4747,
+      "content_type": "text/plain"
+    },
+    {
+      "path": "README.md",
+      "purpose": "Setup, security notes, and testing checklist",
+      "storage_path": "8c6189f1-0664-40d4-a17a-85837e5edefe/v20/README.md",
+      "size_bytes": 3832,
+      "content_type": "text/markdown"
+    },
+    {
+      "path": "CODE_REVIEW.md",
+      "purpose": "AI-generated code review report",
+      "storage_path": "8c6189f1-0664-40d4-a17a-85837e5edefe/v20/CODE_REVIEW.md",
+      "size_bytes": 3127,
+      "content_type": "text/markdown"
+    }
+  ],
+  "code_review_completed": false
+}
