@@ -1,0 +1,52 @@
+{
+  "workflow_id": "8c6189f1-0664-40d4-a17a-85837e5edefe",
+  "draft_id": "6c628c6c-11d4-47dd-9d99-eb419d97e28d",
+  "project_title": "PHOONEX Real Estate AI & CRM Platform",
+  "version": 17,
+  "backed_up_at": "2026-12-25T08:47:02.109Z",
+  "files": [
+    {
+      "path": "supabase_migration.sql",
+      "purpose": "Supabase database schema, tables, triggers, and Row Level Security (RLS) policies.",
+      "storage_path": "8c6189f1-0664-40d4-a17a-85837e5edefe/v17/supabase_migration.sql",
+      "size_bytes": 2980,
+      "content_type": "text/plain"
+    },
+    {
+      "path": "backend/server.js",
+      "purpose": "Secure Node.js Express backend with Supabase authentication and CRUD endpoints.",
+      "storage_path": "8c6189f1-0664-40d4-a17a-85837e5edefe/v17/backend/server.js",
+      "size_bytes": 4547,
+      "content_type": "text/javascript"
+    },
+    {
+      "path": "frontend/src/App.jsx",
+      "purpose": "Frontend React application featuring PHOONEX branding, AI Chatbot, and secure Admin Dashboard.",
+      "storage_path": "8c6189f1-0664-40d4-a17a-85837e5edefe/v17/frontend/src/App.jsx",
+      "size_bytes": 6442,
+      "content_type": "text/plain"
+    },
+    {
+      "path": ".env.example",
+      "purpose": "Template configuration file for environment variables.",
+      "storage_path": "8c6189f1-0664-40d4-a17a-85837e5edefe/v17/.env.example",
+      "size_bytes": 163,
+      "content_type": "text/plain"
+    },
+    {
+      "path": "README.md",
+      "purpose": "Comprehensive installation, configuration, and execution instructions.",
+      "storage_path": "8c6189f1-0664-40d4-a17a-85837e5edefe/v17/README.md",
+      "size_bytes": 772,
+      "content_type": "text/markdown"
+    },
+    {
+      "path": "CODE_REVIEW.md",
+      "purpose": "AI-generated code review report",
+      "storage_path": "8c6189f1-0664-40d4-a17a-85837e5edefe/v17/CODE_REVIEW.md",
+      "size_bytes": 6276,
+      "content_type": "text/markdown"
+    }
+  ],
+  "code_review_completed": true
+}
