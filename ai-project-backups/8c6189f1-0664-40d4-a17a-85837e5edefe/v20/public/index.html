@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PHOONEX Real Estate Chatbot</title>
+  <!-- React & Babel CDN (development only) -->
+  <script src="https://unpkg.com/react@18/umd/react.development.js" crossorigin></script>
+  <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js" crossorigin></script>
+  <script src="https://unpkg.com/@supabase/supabase-js@2.38.0/dist/umd/supabase.js"></script>
+  <script src="https://unpkg.com/babel-standalone@6/babel.min.js"></script>
+  <style>
+    body {font-family: Arial, sans-serif; margin:0; padding:1rem; background:#f5f5f5;}
+    .container {max-width: 800px; margin:auto; background:#fff; padding:1rem; border-radius:8px; box-shadow:0 2px 4px rgba(0,0,0,0.1);}
+    .lead {border-bottom:1px solid #ddd; padding:0.5rem 0;}
+    .error {color:red;}
+    .success {color:green;}
+  </style>
+</head>
+<body>
+  <div id="root" class="container"></div>
+  <!-- Environment placeholders (replace with real values in deployment) -->
+  <script>
+    window._env_ = {
+      SUPABASE_URL: "YOUR_SUPABASE_URL",
+      SUPABASE_ANON_KEY: "YOUR_SUPABASE_ANON_KEY",
+      WHATSAPP_NUMBER: "+1234567890"
+    };
+  </script>
+  <script type="text/babel" src="./src/frontend/App.jsx"></script>
+</body>
+</html>
