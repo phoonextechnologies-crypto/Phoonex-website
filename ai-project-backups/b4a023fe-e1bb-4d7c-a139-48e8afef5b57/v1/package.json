@@ -1,0 +1,17 @@
+{
+  "name": "babybites-ecommerce",
+  "version": "1.0.0",
+  "description": "Organic baby food e-commerce platform for Indian parents built on PHOONEX stack",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test test/app.test.js"
+  },
+  "dependencies": {
+    "express": "4.19.2",
+    "cors": "2.8.5",
+    "dotenv": "16.4.5",
+    "@supabase/supabase-js": "2.42.0"
+  },
+  "devDependencies": {}
+}
