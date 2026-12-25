@@ -1,0 +1,73 @@
+{
+  "workflow_id": "8c6189f1-0664-40d4-a17a-85837e5edefe",
+  "draft_id": "0a467319-96f1-4936-b90c-2fc161dc3ae2",
+  "project_title": "PHOONEX Real Estate Lead Management & Chatbot",
+  "version": 19,
+  "backed_up_at": "2026-12-25T09:19:26.763Z",
+  "files": [
+    {
+      "path": "README.md",
+      "purpose": "Project overview, setup instructions, security notes, testing checklist",
+      "storage_path": "8c6189f1-0664-40d4-a17a-85837e5edefe/v19/README.md",
+      "size_bytes": 3364,
+      "content_type": "text/markdown"
+    },
+    {
+      "path": ".env.example",
+      "purpose": "Environment variable template",
+      "storage_path": "8c6189f1-0664-40d4-a17a-85837e5edefe/v19/.env.example",
+      "size_bytes": 422,
+      "content_type": "text/plain"
+    },
+    {
+      "path": "supabase/migrations/20231101_create_tables.sql",
+      "purpose": "SQL migration for leads table, role column, and RLS policies",
+      "storage_path": "8c6189f1-0664-40d4-a17a-85837e5edefe/v19/supabase/migrations/20231101_create_tables.sql",
+      "size_bytes": 2119,
+      "content_type": "text/plain"
+    },
+    {
+      "path": "package.json",
+      "purpose": "Root package.json with scripts for backend and frontend",
+      "storage_path": "8c6189f1-0664-40d4-a17a-85837e5edefe/v19/package.json",
+      "size_bytes": 556,
+      "content_type": "application/json"
+    },
+    {
+      "path": "backend/src/index.js",
+      "purpose": "Express server with lead CRUD routes and JWT verification",
+      "storage_path": "8c6189f1-0664-40d4-a17a-85837e5edefe/v19/backend/src/index.js",
+      "size_bytes": 3736,
+      "content_type": "text/javascript"
+    },
+    {
+      "path": "backend/src/authMiddleware.js",
+      "purpose": "JWT verification middleware that extracts user role from Supabase profiles",
+      "storage_path": "8c6189f1-0664-40d4-a17a-85837e5edefe/v19/backend/src/authMiddleware.js",
+      "size_bytes": 1272,
+      "content_type": "text/javascript"
+    },
+    {
+      "path": "frontend/src/App.jsx",
+      "purpose": "Main React component handling auth, lead list, and logout",
+      "storage_path": "8c6189f1-0664-40d4-a17a-85837e5edefe/v19/frontend/src/App.jsx",
+      "size_bytes": 4285,
+      "content_type": "text/plain"
+    },
+    {
+      "path": "frontend/src/components/LeadForm.jsx",
+      "purpose": "Form component for creating new leads with client‑side validation",
+      "storage_path": "8c6189f1-0664-40d4-a17a-85837e5edefe/v19/frontend/src/components/LeadForm.jsx",
+      "size_bytes": 2600,
+      "content_type": "text/plain"
+    },
+    {
+      "path": "CODE_REVIEW.md",
+      "purpose": "AI-generated code review report",
+      "storage_path": "8c6189f1-0664-40d4-a17a-85837e5edefe/v19/CODE_REVIEW.md",
+      "size_bytes": 5063,
+      "content_type": "text/markdown"
+    }
+  ],
+  "code_review_completed": false
+}
