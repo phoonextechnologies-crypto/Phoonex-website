@@ -847,7 +847,7 @@ async function renderOnHold() {
                   <div
                     data-ai-repair-output
                     style="margin-top:12px;overflow-wrap:anywhere;white-space:pre-wrap"
-                  ></div 
+                  ></div>
                   <button
                     class="secondary"
                     data-ai-test-draft="${esc(item.id)}"
