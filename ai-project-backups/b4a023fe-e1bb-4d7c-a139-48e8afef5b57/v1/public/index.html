@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BabyBites - Healthy Organic Baby Food</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        phoonex: {
+                            green: '#84cc16',
+                            cream: '#fefae0',
+                            beige: '#dda15e',
+                            dark: '#283618'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-phoonex-cream text-phoonex-dark font-sans antialiased">
+    <div id="root">
+        <header class="bg-white shadow-sm sticky top-0 z-50">
+            <div class="max-w-7xl mx-auto px-4 py-4 flex justify-between items-center">
+                <h1 class="text-2xl font-bold text-phoonex-dark">BabyBites <span class="text-xs bg-phoonex-green text-white px-2 py-1 rounded">PHOONEX Verified</span></h1>
+                <nav class="space-x-6">
+                    <a href="#shop" class="hover:text-phoonex-green font-medium">Shop</a>
+                    <a href="#orders" class="hover:text-phoonex-green font-medium">My Orders</a>
+                    <a href="https://wa.me/__WHATSAPP_PHONE_NUMBER__?text=Hello%20BabyBites%20Support" target="_blank" rel="noopener noreferrer" class="bg-green-600 text-white px-4 py-2 rounded-lg font-medium hover:bg-green-700">WhatsApp Chat</a>
+                </nav>
+            </div>
+        </header>
+        <main class="max-w-7xl mx-auto px-4 py-8">
+            <section class="text-center py-12 bg-gradient-to-r from-phoonex-green/10 to-phoonex-beige/10 rounded-2xl mb-12">
+                <h2 class="text-4xl font-extrabold mb-4">Nurturing Your Little One with 100% Organic Nutrition</h2>
+                <p class="text-lg mb-6 text-gray-700">Healthy, organic baby food formulated for parents. Trusted quality & doorstep delivery.</p>
+                <a href="#shop" class="bg-phoonex-dark text-white px-6 py-3 rounded-xl font-semibold shadow hover:bg-black">Explore Shop</a>
+            </section>
+            <div id="shop" class="mb-12">
+                <h3 class="text-2xl font-bold mb-6">Our Organic Products</h3>
+                <div id="product-grid" class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-100">
+                        <h4 class="font-bold text-lg mb-2">Ragi & Almond Porridge (6+ Months)</h4>
+                        <p class="text-gray-600 text-sm mb-4">Rich in calcium and iron with natural almonds.</p>
+                        <div class="flex justify-between items-center">
+                            <span class="font-bold text-lg">₹350</span>
+                            <button class="bg-phoonex-dark text-white px-4 py-2 rounded-lg text-sm">Add to Cart</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+</body>
+</html>
