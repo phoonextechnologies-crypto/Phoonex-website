@@ -1,0 +1,59 @@
+{
+  "workflow_id": "8c6189f1-0664-40d4-a17a-85837e5edefe",
+  "draft_id": "3ccf988e-054c-479f-ae7c-b5083b27266f",
+  "project_title": "PHOONEX Real Estate AI & CRM Platform",
+  "version": 16,
+  "backed_up_at": "2026-12-25T08:35:22.351Z",
+  "files": [
+    {
+      "path": "package.json",
+      "purpose": "Node.js dependencies and project scripts",
+      "storage_path": "8c6189f1-0664-40d4-a17a-85837e5edefe/v16/package.json",
+      "size_bytes": 352,
+      "content_type": "application/json"
+    },
+    {
+      "path": ".env.example",
+      "purpose": "Configuration template for secure environment variables",
+      "storage_path": "8c6189f1-0664-40d4-a17a-85837e5edefe/v16/.env.example",
+      "size_bytes": 311,
+      "content_type": "text/plain"
+    },
+    {
+      "path": "supabase/migrations/20261220000000_init_schema.sql",
+      "purpose": "Supabase database schema, tables, indexes, and RLS security policies",
+      "storage_path": "8c6189f1-0664-40d4-a17a-85837e5edefe/v16/supabase/migrations/20261220000000_init_schema.sql",
+      "size_bytes": 2966,
+      "content_type": "text/plain"
+    },
+    {
+      "path": "server.js",
+      "purpose": "Express backend server with real Supabase database integration and RBAC",
+      "storage_path": "8c6189f1-0664-40d4-a17a-85837e5edefe/v16/server.js",
+      "size_bytes": 3766,
+      "content_type": "text/javascript"
+    },
+    {
+      "path": "public/index.html",
+      "purpose": "Responsive Frontend Web Application with PHOONEX branding, AI Chatbot, and Dashboard",
+      "storage_path": "8c6189f1-0664-40d4-a17a-85837e5edefe/v16/public/index.html",
+      "size_bytes": 6182,
+      "content_type": "text/html"
+    },
+    {
+      "path": "README.md",
+      "purpose": "Comprehensive installation, setup, and deployment instructions for founder Komal Verma",
+      "storage_path": "8c6189f1-0664-40d4-a17a-85837e5edefe/v16/README.md",
+      "size_bytes": 767,
+      "content_type": "text/markdown"
+    },
+    {
+      "path": "CODE_REVIEW.md",
+      "purpose": "AI-generated code review report",
+      "storage_path": "8c6189f1-0664-40d4-a17a-85837e5edefe/v16/CODE_REVIEW.md",
+      "size_bytes": 4485,
+      "content_type": "text/markdown"
+    }
+  ],
+  "code_review_completed": true
+}
