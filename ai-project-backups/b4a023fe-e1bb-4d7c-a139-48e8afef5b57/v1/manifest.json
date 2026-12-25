@@ -1,0 +1,66 @@
+{
+  "workflow_id": "b4a023fe-e1bb-4d7c-a139-48e8afef5b57",
+  "draft_id": "75bfb39d-2181-4951-84f6-a5edbadea624",
+  "project_title": "BabyBites Organic E-Commerce Platform",
+  "version": 1,
+  "backed_up_at": "2026-12-25T11:17:22.060Z",
+  "files": [
+    {
+      "path": "package.json",
+      "purpose": "Root package.json configuration with dependencies and test scripts.",
+      "storage_path": "b4a023fe-e1bb-4d7c-a139-48e8afef5b57/v1/package.json",
+      "size_bytes": 432,
+      "content_type": "application/json"
+    },
+    {
+      "path": ".env.example",
+      "purpose": "Template for required environment variables.",
+      "storage_path": "b4a023fe-e1bb-4d7c-a139-48e8afef5b57/v1/.env.example",
+      "size_bytes": 235,
+      "content_type": "text/plain"
+    },
+    {
+      "path": "supabase/migrations/20260330000000_initial_schema.sql",
+      "purpose": "Supabase SQL migration creating tables, triggers, and RLS policies.",
+      "storage_path": "b4a023fe-e1bb-4d7c-a139-48e8afef5b57/v1/supabase/migrations/20260330000000_initial_schema.sql",
+      "size_bytes": 3084,
+      "content_type": "text/plain"
+    },
+    {
+      "path": "server.js",
+      "purpose": "Express backend server with JWT validation, role checks, and API endpoints.",
+      "storage_path": "b4a023fe-e1bb-4d7c-a139-48e8afef5b57/v1/server.js",
+      "size_bytes": 4842,
+      "content_type": "text/javascript"
+    },
+    {
+      "path": "public/index.html",
+      "purpose": "Frontend single-page application interface adhering to PHOONEX branding and organic design guidelines.",
+      "storage_path": "b4a023fe-e1bb-4d7c-a139-48e8afef5b57/v1/public/index.html",
+      "size_bytes": 3171,
+      "content_type": "text/html"
+    },
+    {
+      "path": "test/app.test.js",
+      "purpose": "Automated backend test suite exercising health and routing logic.",
+      "storage_path": "b4a023fe-e1bb-4d7c-a139-48e8afef5b57/v1/test/app.test.js",
+      "size_bytes": 632,
+      "content_type": "text/javascript"
+    },
+    {
+      "path": "README.md",
+      "purpose": "Complete setup documentation and project overview.",
+      "storage_path": "b4a023fe-e1bb-4d7c-a139-48e8afef5b57/v1/README.md",
+      "size_bytes": 708,
+      "content_type": "text/markdown"
+    },
+    {
+      "path": "CODE_REVIEW.md",
+      "purpose": "AI-generated code review report",
+      "storage_path": "b4a023fe-e1bb-4d7c-a139-48e8afef5b57/v1/CODE_REVIEW.md",
+      "size_bytes": 4480,
+      "content_type": "text/markdown"
+    }
+  ],
+  "code_review_completed": false
+}
