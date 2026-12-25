@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PHOONEX Real Estate AI & CRM</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-900 text-slate-100 min-h-screen font-sans">
+  <header class="bg-slate-800 border-b border-slate-700 py-4 px-6 flex justify-between items-center">
+    <div class="flex items-center space-x-3">
+      <div class="bg-indigo-600 text-white font-bold px-3 py-1 rounded">PHOONEX</div>
+      <span class="text-lg font-semibold tracking-wide">Real Estate AI & CRM</span>
+    </div>
+    <a id="whatsappBtn" href="https://wa.me/__WHATSAPP_PHONE_NUMBER__?text=Hello%20PHOONEX%20Team,%20I%20am%20interested%20in%20buying%20a%20property." target="_blank" class="bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-lg text-sm font-medium transition">
+      Chat on WhatsApp
+    </a>
+  </header>
+
+  <main class="max-w-4xl mx-auto p-6 mt-8">
+    <div class="bg-slate-800 rounded-xl p-6 border border-slate-700 shadow-xl">
+      <h2 class="text-2xl font-bold mb-4">AI Property Assistant</h2>
+      <p class="text-slate-400 mb-6">Answer a few quick questions to find your dream property instantly.</p>
+      
+      <form id="leadForm" class="space-y-4">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <input type="text" id="full_name" placeholder="Full Name (e.g. Komal Verma)" required class="bg-slate-900 border border-slate-700 rounded-lg p-3 w-full text-white">
+          <input type="email" id="email" placeholder="Email Address" required class="bg-slate-900 border border-slate-700 rounded-lg p-3 w-full text-white">
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <input type="text" id="phone" placeholder="Mobile (e.g. 9876543210)" required class="bg-slate-900 border border-slate-700 rounded-lg p-3 w-full text-white">
+          <input type="number" id="budget" placeholder="Max Budget (INR)" required class="bg-slate-900 border border-slate-700 rounded-lg p-3 w-full text-white">
+          <input type="text" id="location" placeholder="Preferred Location" required class="bg-slate-900 border border-slate-700 rounded-lg p-3 w-full text-white">
+        </div>
+        <button type="submit" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-3 rounded-lg transition">
+          Find Matching Properties
+        </button>
+      </form>
+
+      <div id="resultArea" class="mt-8 hidden">
+        <h3 class="text-xl font-bold mb-3">Matched Properties</h3>
+        <div id="propertyList" class="space-y-3"></div>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    document.getElementById('leadForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const payload = {
+        full_name: document.getElementById('full_name').value,
+        email: document.getElementById('email').value,
+        phone: document.getElementById('phone').value,
+        budget: Number(document.getElementById('budget').value),
+        location: document.getElementById('location').value,
+        requirement: 'AI Lead Qualification'
+      };
+
+      try {
+        const res = await fetch('/api/chat', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        const data = await res.json();
+        
+        const resultArea = document.getElementById('resultArea');
+        const propertyList = document.getElementById('propertyList');
+        resultArea.classList.remove('hidden');
+        propertyList.innerHTML = '';
+
+        if (data.matched_properties && data.matched_properties.length > 0) {
+          data.matched_properties.forEach(prop => {
+            propertyList.innerHTML += `<div class="bg-slate-900 p-4 rounded-lg border border-slate-700"><strong>\${prop.title}</strong> - \${prop.location} | ₹\${prop.budget} | \${prop.bedrooms} BHK</div>`;
+          });
+        } else {
+          propertyList.innerHTML = '<p class="text-slate-400">No exact property match available right now. Our sales agent will contact you shortly.</p>';
+        }
+      } catch (err) {
+        alert('Error connecting to PHOONEX server.');
+      }
+    });
+  </script>
+</body>
+</html>
