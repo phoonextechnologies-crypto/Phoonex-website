@@ -1,0 +1,73 @@
+{
+  "workflow_id": "8c6189f1-0664-40d4-a17a-85837e5edefe",
+  "draft_id": "758eb64a-f4cd-4e45-be08-a882aaf0d62f",
+  "project_title": "PHOONEX Real Estate Lead Management & Chatbot",
+  "version": 21,
+  "backed_up_at": "2026-12-25T09:54:24.062Z",
+  "files": [
+    {
+      "path": "package.json",
+      "purpose": "Root package definition with scripts and dependencies",
+      "storage_path": "8c6189f1-0664-40d4-a17a-85837e5edefe/v21/package.json",
+      "size_bytes": 532,
+      "content_type": "application/json"
+    },
+    {
+      "path": ".env.example",
+      "purpose": "Environment variable placeholders for local development",
+      "storage_path": "8c6189f1-0664-40d4-a17a-85837e5edefe/v21/.env.example",
+      "size_bytes": 203,
+      "content_type": "text/plain"
+    },
+    {
+      "path": "migrations/20241001_create_tables.sql",
+      "purpose": "SQL migration to create tables, roles, RLS policies and triggers",
+      "storage_path": "8c6189f1-0664-40d4-a17a-85837e5edefe/v21/migrations/20241001_create_tables.sql",
+      "size_bytes": 3639,
+      "content_type": "text/plain"
+    },
+    {
+      "path": "backend/src/server.js",
+      "purpose": "Express backend with Supabase integration, JWT auth, role checks and lead CRUD",
+      "storage_path": "8c6189f1-0664-40d4-a17a-85837e5edefe/v21/backend/src/server.js",
+      "size_bytes": 4595,
+      "content_type": "text/javascript"
+    },
+    {
+      "path": "frontend/src/App.jsx",
+      "purpose": "Main React component displaying lead list and WhatsApp link",
+      "storage_path": "8c6189f1-0664-40d4-a17a-85837e5edefe/v21/frontend/src/App.jsx",
+      "size_bytes": 2325,
+      "content_type": "text/plain"
+    },
+    {
+      "path": "frontend/src/LeadForm.jsx",
+      "purpose": "Lead capture form with client‑side validation and API call",
+      "storage_path": "8c6189f1-0664-40d4-a17a-85837e5edefe/v21/frontend/src/LeadForm.jsx",
+      "size_bytes": 2480,
+      "content_type": "text/plain"
+    },
+    {
+      "path": "README.md",
+      "purpose": "Project documentation and setup guide",
+      "storage_path": "8c6189f1-0664-40d4-a17a-85837e5edefe/v21/README.md",
+      "size_bytes": 3123,
+      "content_type": "text/markdown"
+    },
+    {
+      "path": "test/lead.test.js",
+      "purpose": "Automated tests for lead input validation",
+      "storage_path": "8c6189f1-0664-40d4-a17a-85837e5edefe/v21/test/lead.test.js",
+      "size_bytes": 1555,
+      "content_type": "text/javascript"
+    },
+    {
+      "path": "CODE_REVIEW.md",
+      "purpose": "AI-generated code review report",
+      "storage_path": "8c6189f1-0664-40d4-a17a-85837e5edefe/v21/CODE_REVIEW.md",
+      "size_bytes": 5927,
+      "content_type": "text/markdown"
+    }
+  ],
+  "code_review_completed": false
+}
