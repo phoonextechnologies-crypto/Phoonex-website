@@ -1,0 +1,20 @@
+{
+  "name": "phoonex-independent-agents-test",
+  "version": "1.0.0",
+  "description": "Internal synthetic test and integration suite for PHOONEX autonomous agents",
+  "main": "index.js",
+  "scripts": {
+    "test": "node --test test/integration.test.js"
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "^2.39.0"
+  },
+  "keywords": [
+    "phoonex",
+    "synthetic",
+    "supabase",
+    "integration"
+  ],
+  "author": "PHOONEX AI Development Engine",
+  "license": "UNLICENSED"
+}
