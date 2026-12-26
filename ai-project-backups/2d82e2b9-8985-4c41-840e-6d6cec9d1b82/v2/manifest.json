@@ -1,0 +1,73 @@
+{
+  "workflow_id": "2d82e2b9-8985-4c41-840e-6d6cec9d1b82",
+  "draft_id": "ee272b74-d311-4307-aafa-40b9fe705e36",
+  "project_title": "PHOONEX Independent Agents Integration Test",
+  "version": 2,
+  "backed_up_at": "2026-12-26T10:59:05.647Z",
+  "files": [
+    {
+      "path": "index.html",
+      "purpose": "Main accessible landing page layout with navigation, hero, service cards, and contact form.",
+      "storage_path": "2d82e2b9-8985-4c41-840e-6d6cec9d1b82/v2/index.html",
+      "size_bytes": 3352,
+      "content_type": "text/html"
+    },
+    {
+      "path": "style.css",
+      "purpose": "Responsive, accessible styling with modern CSS variables, grid system, and form states.",
+      "storage_path": "2d82e2b9-8985-4c41-840e-6d6cec9d1b82/v2/style.css",
+      "size_bytes": 3230,
+      "content_type": "text/css"
+    },
+    {
+      "path": "app.js",
+      "purpose": "Client-side validation, asynchronous submission handling matching the API contract, and UI state management.",
+      "storage_path": "2d82e2b9-8985-4c41-840e-6d6cec9d1b82/v2/app.js",
+      "size_bytes": 2203,
+      "content_type": "text/javascript"
+    },
+    {
+      "path": "supabase/migrations/20260330000000_create_enquiries.sql",
+      "purpose": "Create enquiries table with service column and enable strict Row Level Security policies.",
+      "storage_path": "2d82e2b9-8985-4c41-840e-6d6cec9d1b82/v2/supabase/migrations/20260330000000_create_enquiries.sql",
+      "size_bytes": 522,
+      "content_type": "text/plain"
+    },
+    {
+      "path": "supabase/functions/enquiries/index.ts",
+      "purpose": "Supabase Edge Function handling incoming enquiry submissions with validation and CORS headers.",
+      "storage_path": "2d82e2b9-8985-4c41-840e-6d6cec9d1b82/v2/supabase/functions/enquiries/index.ts",
+      "size_bytes": 4308,
+      "content_type": "text/plain"
+    },
+    {
+      "path": "test/integration.test.js",
+      "purpose": "Automated integration test using Node.js built-in test runner verifying synthetic payload contracts.",
+      "storage_path": "2d82e2b9-8985-4c41-840e-6d6cec9d1b82/v2/test/integration.test.js",
+      "size_bytes": 526,
+      "content_type": "text/javascript"
+    },
+    {
+      "path": "package.json",
+      "purpose": "",
+      "storage_path": "2d82e2b9-8985-4c41-840e-6d6cec9d1b82/v2/package.json",
+      "size_bytes": 481,
+      "content_type": "application/json"
+    },
+    {
+      "path": "README.md",
+      "purpose": "Setup instructions and project overview.",
+      "storage_path": "2d82e2b9-8985-4c41-840e-6d6cec9d1b82/v2/README.md",
+      "size_bytes": 756,
+      "content_type": "text/markdown"
+    },
+    {
+      "path": "CODE_REVIEW.md",
+      "purpose": "AI-generated code review report",
+      "storage_path": "2d82e2b9-8985-4c41-840e-6d6cec9d1b82/v2/CODE_REVIEW.md",
+      "size_bytes": 4190,
+      "content_type": "text/markdown"
+    }
+  ],
+  "code_review_completed": true
+}
