@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PHOONEX Internal AI Workforce Test</title>
+  <style>
+    :root {
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --bg: #f8fafc;
+      --card-bg: #ffffff;
+      --text: #1e293b;
+      --text-muted: #64748b;
+      --border: #cbd5e1;
+      --error: #dc2626;
+      --success: #16a34a;
+      --radius: 8px;
+      --transition: all 0.2s ease-in-out;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif; background-color: var(--bg); color: var(--text); line-height: 1.5; }
+    .container { width: 100%; max-width: 1100px; margin: 0 auto; padding: 0 1.5rem; }
+    .site-header { background: var(--card-bg); border-bottom: 1px solid var(--border); padding: 1rem 0; position: sticky; top: 0; z-index: 10; }
+    .site-header .container { display: flex; justify-content: space-between; align-items: center; }
+    .logo { font-weight: 700; font-size: 1.25rem; color: var(--primary); }
+    .badge { font-size: 0.75rem; background: #e0f2fe; color: #0369a1; padding: 0.2rem 0.5rem; border-radius: 4px; margin-left: 0.5rem; }
+    .nav-links { list-style: none; display: flex; gap: 1.5rem; }
+    .nav-links a { text-decoration: none; color: var(--text); font-weight: 500; transition: var(--transition); }
+    .nav-links a:hover { color: var(--primary); }
+    .hero { padding: 5rem 0 3rem; text-align: center; }
+    .hero h1 { font-size: 2.5rem; margin-bottom: 1rem; color: var(--text); }
+    .hero p { font-size: 1.125rem; color: var(--text-muted); max-width: 600px; margin: 0 auto 2rem; }
+    .btn { display: inline-block; background: var(--primary); color: white; padding: 0.75rem 1.5rem; border-radius: var(--radius); text-decoration: none; font-weight: 600; border: none; cursor: pointer; transition: var(--transition); }
+    .btn:hover { background: var(--primary-hover); }
+    .services { padding: 4rem 0; background: #fff; }
+    .services h2, .contact h2 { text-align: center; margin-bottom: 2.5rem; font-size: 2rem; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 2rem; }
+    .card { background: var(--bg); border: 1px solid var(--border); padding: 2rem; border-radius: var(--radius); transition: var(--transition); }
+    .card:hover { transform: translateY(-4px); box-shadow: 0 10px 15px -3px rgba(0,0,0,0.05); }
+    .card h3 { margin-bottom: 0.75rem; color: var(--primary); }
+    .contact { padding: 4rem 0; }
+    #enquiry-form { max-width: 600px; margin: 0 auto; background: var(--card-bg); padding: 2.5rem; border-radius: var(--radius); border: 1px solid var(--border); }
+    .form-group { margin-bottom: 1.5rem; }
+    label { display: block; margin-bottom: 0.5rem; font-weight: 500; }
+    input, textarea { width: 100%; padding: 0.75rem; border: 1px solid var(--border); border-radius: var(--radius); font-size: 1rem; font-family: inherit; transition: var(--transition); }
+    input:focus, textarea:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px rgba(37,99,235,0.1); }
+    .error-message { display: block; color: var(--error); font-size: 0.875rem; margin-top: 0.25rem; }
+    .form-status { margin-top: 1rem; font-weight: 500; text-align: center; }
+    .form-status.success { color: var(--success); }
+    .form-status.error { color: var(--error); }
+    .site-footer { background: var(--card-bg); border-top: 1px solid var(--border); padding: 2rem 0; text-align: center; color: var(--text-muted); font-size: 0.875rem; }
+    @media (max-width: 768px) { .hero h1 { font-size: 2rem; } }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container">
+      <div class="logo">PHOONEX <span class="badge">Internal Test</span></div>
+      <nav aria-label="Main Navigation">
+        <ul class="nav-links">
+          <li><a href="#services">Services</a></li>
+          <li><a href="#contact">Contact</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="container">
+        <h1>Independent AI Workforce Integration</h1>
+        <p>Synthetic test environment for validating internal agent components, frontend UI, and secure database edge functions.</p>
+        <a href="#contact" class="btn btn-primary">Submit Test Enquiry</a>
+      </div>
+    </section>
+
+    <section id="services" class="services">
+      <div class="container">
+        <h2>Active Test Modules</h2>
+        <div class="grid">
+          <article class="card">
+            <h3>Edge Functions</h3>
+            <p>Minimal Supabase Edge Function health endpoint with secure RLS enabled policies.</p>
+          </article>
+          <article class="card">
+            <h3>Frontend Validation</h3>
+            <p>Responsive accessible UI ensuring robust client-side validation and state handling.</p>
+          </article>
+          <article class="card">
+            <h3>Integration Contracts</h3>
+            <p>Strict schema alignment between form payloads and backend ingestion tables.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="contact" class="contact">
+      <div class="container">
+        <h2>Internal Contact Form</h2>
+        <form id="enquiry-form" novalidate>
+          <div class="form-group">
+            <label for="name">Name</label>
+            <input type="text" id="name" name="name" required maxlength="100">
+            <span class="error-message" id="name-error" aria-live="polite"></span>
+          </div>
+          <div class="form-group">
+            <label for="email">Email</label>
+            <input type="email" id="email" name="email" required>
+            <span class="error-message" id="email-error" aria-live="polite"></span>
+          </div>
+          <div class="form-group">
+            <label for="message">Message</label>
+            <textarea id="message" name="message" rows="4" required maxlength="1000"></textarea>
+            <span class="error-message" id="message-error" aria-live="polite"></span>
+          </div>
+          <button type="submit" class="btn btn-primary" id="submit-btn">Send Enquiry</button>
+          <div id="form-status" class="form-status" aria-live="polite"></div>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <p>&copy; PHOONEX. Internal synthetic test only. No customer data.</p>
+    </div>
+  </footer>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const form = document.getElementById('enquiry-form');
+      const statusDiv = document.getElementById('form-status');
+      const submitBtn = document.getElementById('submit-btn');
+
+      const validateEmail = (email) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+
+      form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        // Reset errors/status
+        document.getElementById('name-error').textContent = '';
+        document.getElementById('email-error').textContent = '';
+        document.getElementById('message-error').textContent = '';
+        statusDiv.textContent = '';
+        statusDiv.className = 'form-status';
+
+        const name = document.getElementById('name').value.trim();
+        const email = document.getElementById('email').value.trim();
+        const message = document.getElementById('message').value.trim();
+        let isValid = true;
+
+        if (!name) { document.getElementById('name-error').textContent = 'Name is required.'; isValid = false; }
+        else if (name.length > 100) { document.getElementById('name-error').textContent = 'Name must be under 100 characters.'; isValid = false; }
+
+        if (!email) { document.getElementById('email-error').textContent = 'Email is required.'; isValid = false; }
+        else if (!validateEmail(email)) { document.getElementById('email-error').textContent = 'Please enter a valid email address.'; isValid = false; }
+
+        if (!message) { document.getElementById('message-error').textContent = 'Message is required.'; isValid = false; }
+        else if (message.length > 1000) { document.getElementById('message-error').textContent = 'Message must be under 1000 characters.'; isValid = false; }
+
+        if (!isValid) return;
+
+        submitBtn.disabled = true;
+        submitBtn.textContent = 'Submitting...';
+
+        try {
+          const response = await fetch('/functions/v1/enquiries', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ name, email, message })
+          });
+          if (response.ok) {
+            const data = await response.json();
+            statusDiv.textContent = 'Enquiry submitted successfully.';
+            statusDiv.className = 'form-status success';
+            form.reset();
+          } else {
+            const err = await response.json();
+            throw new Error(err.error || 'Server error');
+          }
+        } catch (err) {
+          statusDiv.textContent = err.message || 'Submission failed.';
+          statusDiv.className = 'form-status error';
+        } finally {
+          submitBtn.disabled = false;
+          submitBtn.textContent = 'Send Enquiry';
+        }
+      });
+    });
+  </script>
+</body>
+</html>
