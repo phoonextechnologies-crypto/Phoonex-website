@@ -1671,6 +1671,7 @@ view.querySelectorAll('[data-download-draft]').forEach(button => {
           <button class="secondary" id="pho-agent-prepare">AI-Prepare New Enquiries</button>
           <button class="secondary" id="pho-security-scan">Run Security Draft Scan</button>
           <button class="primary" id="pho-agent-build">Build Next Founder-Approved Project</button>
+          <button class="secondary" id="pho-agent-internal-test">Run Internal AI Agent Test</button>
         </div>
         <div class="table-wrap">
           <table class="data-table">
@@ -1766,6 +1767,27 @@ view.querySelectorAll('[data-download-draft]').forEach(button => {
         showMessage('Security draft scan completed. Review findings before marking them fixed.');
       } catch (error) {
         showError(error.message || 'Security scan failed.');
+      } finally { button.disabled = false; }
+    });
+
+    document.getElementById('pho-agent-internal-test').addEventListener('click', async event => {
+      const button = event.currentTarget;
+      if (!confirm('Sirf PHOONEX ke synthetic internal test project par Frontend + Backend agents, integration aur isolated E2B QA run hoga. Koi real customer data, contact, payment, deployment ya delivery nahi hogi. Test shuru karein?')) return;
+      button.disabled = true;
+      showMessage('Internal AI Workforce test is running. Please keep this page open...');
+      try {
+        const { data, error } = await sb.functions.invoke('phoonex-ai-agent', {
+          body: { action: 'build_internal_test', workflow_id: '2d82e2b9-8985-4c41-840e-6d6cec9d1b82' }
+        });
+        if (error) throw error;
+        showResult('Internal AI Workforce test result', data);
+        if (!data?.success) throw new Error(data?.error || data?.message || 'Internal test failed');
+        showMessage(data.automated_validation?.passed
+          ? 'Internal specialist generation, integration and isolated QA completed successfully.'
+          : 'Internal build completed, but QA did not pass. Review the result before further work.');
+        await render();
+      } catch (error) {
+        showError(error.message || 'Internal AI Workforce test failed.');
       } finally { button.disabled = false; }
     });
 
