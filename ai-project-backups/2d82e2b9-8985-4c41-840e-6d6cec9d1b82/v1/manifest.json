@@ -1,0 +1,66 @@
+{
+  "workflow_id": "2d82e2b9-8985-4c41-840e-6d6cec9d1b82",
+  "draft_id": "875f84d6-70e1-4650-a75c-2a9334df8bf9",
+  "project_title": "PHOONEX Independent Agents Integration Test",
+  "version": 1,
+  "backed_up_at": "2026-12-26T10:09:16.330Z",
+  "files": [
+    {
+      "path": "index.html",
+      "purpose": "Responsive single-page landing UI with embedded CSS/JS, accessible navigation, service cards, and validated contact form matching backend contract.",
+      "storage_path": "2d82e2b9-8985-4c41-840e-6d6cec9d1b82/v1/index.html",
+      "size_bytes": 9411,
+      "content_type": "text/html"
+    },
+    {
+      "path": "app.test.js",
+      "purpose": "Jest tests for client‑side validation utilities and payload shape.",
+      "storage_path": "2d82e2b9-8985-4c41-840e-6d6cec9d1b82/v1/app.test.js",
+      "size_bytes": 812,
+      "content_type": "text/javascript"
+    },
+    {
+      "path": "supabase/migrations/20260330000000_create_enquiries.up.sql",
+      "purpose": "SQL migration creating the enquiries table with RLS policies for anonymous inserts and service_role selects.",
+      "storage_path": "2d82e2b9-8985-4c41-840e-6d6cec9d1b82/v1/supabase/migrations/20260330000000_create_enquiries.up.sql",
+      "size_bytes": 513,
+      "content_type": "text/plain"
+    },
+    {
+      "path": "supabase/functions/enquiries/index.ts",
+      "purpose": "Supabase Edge Function handling POST enquiries, performing basic validation and inserting into the protected table.",
+      "storage_path": "2d82e2b9-8985-4c41-840e-6d6cec9d1b82/v1/supabase/functions/enquiries/index.ts",
+      "size_bytes": 3194,
+      "content_type": "text/plain"
+    },
+    {
+      "path": ".env.example",
+      "purpose": "Template for required environment variables; placeholders must be replaced with real values before deployment.",
+      "storage_path": "2d82e2b9-8985-4c41-840e-6d6cec9d1b82/v1/.env.example",
+      "size_bytes": 251,
+      "content_type": "text/plain"
+    },
+    {
+      "path": "package.json",
+      "purpose": "Node package manifest for running frontend Jest tests; no production dependencies required.",
+      "storage_path": "2d82e2b9-8985-4c41-840e-6d6cec9d1b82/v1/package.json",
+      "size_bytes": 263,
+      "content_type": "application/json"
+    },
+    {
+      "path": "README.md",
+      "purpose": "Project documentation, setup steps, security notes, and testing checklist.",
+      "storage_path": "2d82e2b9-8985-4c41-840e-6d6cec9d1b82/v1/README.md",
+      "size_bytes": 3183,
+      "content_type": "text/markdown"
+    },
+    {
+      "path": "CODE_REVIEW.md",
+      "purpose": "AI-generated code review report",
+      "storage_path": "2d82e2b9-8985-4c41-840e-6d6cec9d1b82/v1/CODE_REVIEW.md",
+      "size_bytes": 4553,
+      "content_type": "text/markdown"
+    }
+  ],
+  "code_review_completed": false
+}
