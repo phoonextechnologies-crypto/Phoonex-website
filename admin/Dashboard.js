@@ -1688,7 +1688,7 @@ view.querySelectorAll('[data-download-draft]').forEach(button => {
           </table>
         </div>
         <h3 style="margin-top:22px">Recent Agent Runs</h3>
-        <p class="muted-small">Actual logged hand-offs aur isolated QA results. Frontend/Backend shared generator workstreams hain; QA alag E2B test runner se execute hota hai.</p>
+        <p class="muted-small">Actual independent Frontend/Backend coding runs, integrated private draft aur independent E2B QA results.</p>
         <div class="table-wrap">
           <table class="data-table">
             <thead><tr><th>Agent</th><th>Action</th><th>Status</th><th>Started</th><th>Result</th></tr></thead>
