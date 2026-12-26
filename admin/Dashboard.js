@@ -1647,6 +1647,19 @@ view.querySelectorAll('[data-download-draft]').forEach(button => {
       .select('agent_key, display_name, responsibility, status, last_run_at, requires_founder_approval')
       .order('agent_key');
     if (agentError) throw agentError;
+    const { data: recentRuns, error: runsError } = await sb
+      .from('phoonex_ai_agent_runs')
+      .select('id, agent_key, workflow_id, action, status, input_summary, output_summary, started_at, completed_at, created_at')
+      .order('created_at', { ascending: false })
+      .limit(15);
+    if (runsError) throw runsError;
+
+    const agentLabels = {
+      central_manager: 'Central AI Manager', frontend_developer: 'Frontend Developer',
+      backend_developer: 'Backend Developer', qa_reviewer: 'QA Reviewer',
+      security_guard: 'Security Agent', payments_manager: 'Payments Agent',
+      marketing_growth: 'Marketing & Traffic', ads_revenue: 'Ads & Revenue'
+    };
 
     view.innerHTML = `
       <div class="content-panel">
@@ -1671,6 +1684,24 @@ view.querySelectorAll('[data-download-draft]').forEach(button => {
                   <td>${agent.requires_founder_approval ? 'Required' : 'Not required'}</td>
                 </tr>
               `).join('')}
+            </tbody>
+          </table>
+        </div>
+        <h3 style="margin-top:22px">Recent Agent Runs</h3>
+        <p class="muted-small">Actual logged hand-offs aur isolated QA results. Frontend/Backend shared generator workstreams hain; QA alag E2B test runner se execute hota hai.</p>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead><tr><th>Agent</th><th>Action</th><th>Status</th><th>Started</th><th>Result</th></tr></thead>
+            <tbody>
+              ${(recentRuns || []).map(run => `
+                <tr>
+                  <td>${esc(agentLabels[run.agent_key] || run.agent_key)}</td>
+                  <td>${esc(run.action)}</td>
+                  <td>${esc(run.status)}</td>
+                  <td>${esc(run.started_at ? new Date(run.started_at).toLocaleString() : new Date(run.created_at).toLocaleString())}</td>
+                  <td>${esc(run.output_summary || run.input_summary || 'Queued')}</td>
+                </tr>
+              `).join('') || '<tr><td colspan="5">No agent runs recorded yet.</td></tr>'}
             </tbody>
           </table>
         </div>
