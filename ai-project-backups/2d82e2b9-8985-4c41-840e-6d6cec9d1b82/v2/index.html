@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PHOONEX - Internal AI Workforce</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container nav-container">
+      <a href="#" class="logo">PHOONEX</a>
+      <nav aria-label="Main Navigation">
+        <ul class="nav-links">
+          <li><a href="#services">Services</a></li>
+          <li><a href="#about">About</a></li>
+          <li><a href="#contact" class="btn-nav">Contact</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="container hero-content">
+        <h1>Autonomous AI Workforce Integration</h1>
+        <p>Testing robust internal synthetic agent pipelines with zero customer exposure.</p>
+        <a href="#contact" class="btn btn-primary">Initialize Test</a>
+      </div>
+    </section>
+
+    <section id="services" class="services container">
+      <h2>Internal Test Services</h2>
+      <div class="grid">
+        <article class="card">
+          <h3>Agent Enquiries</h3>
+          <p>Secure database ingestion with strict RLS policies enabled for synthetic payloads.</p>
+        </article>
+        <article class="card">
+          <h3>Edge Verification</h3>
+          <p>Low-latency Supabase Edge Function health checks and contract validation.</p>
+        </article>
+        <article class="card">
+          <h3>Autonomous Sync</h3>
+          <p>Simulated async pipeline execution for independent agent nodes.</p>
+        </article>
+      </div>
+    </section>
+
+    <section id="contact" class="contact container">
+      <h2>Submit Test Enquiry</h2>
+      <form id="enquiryForm" class="form" novalidate>
+        <div class="form-group">
+          <label for="name">Name</label>
+          <input type="text" id="name" name="name" required>
+          <span class="error-msg" id="nameError"></span>
+        </div>
+        <div class="form-group">
+          <label for="email">Email</label>
+          <input type="email" id="email" name="email" required>
+          <span class="error-msg" id="emailError"></span>
+        </div>
+        <div class="form-group">
+          <label for="service">Service Module</label>
+          <select id="service" name="service" required>
+            <option value="">Select Module</option>
+            <option value="Agent Enquiries">Agent Enquiries</option>
+            <option value="Edge Verification">Edge Verification</option>
+            <option value="Autonomous Sync">Autonomous Sync</option>
+          </select>
+          <span class="error-msg" id="serviceError"></span>
+        </div>
+        <div class="form-group">
+          <label for="message">Test Message</label>
+          <textarea id="message" name="message" rows="4" required></textarea>
+          <span class="error-msg" id="messageError"></span>
+        </div>
+        <button type="submit" class="btn btn-primary" id="submitBtn">Send Enquiry</button>
+        <div id="formStatus" class="form-status" aria-live="polite"></div>
+      </form>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <p>&copy; 2025 PHOONEX. Internal Synthetic Test Only.</p>
+    </div>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
