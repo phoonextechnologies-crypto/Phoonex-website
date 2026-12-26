@@ -1655,6 +1655,7 @@ view.querySelectorAll('[data-download-draft]').forEach(button => {
         <div style="display:flex;gap:10px;flex-wrap:wrap;margin:16px 0">
           <button class="secondary" id="pho-agent-refresh">Refresh Agents</button>
           <button class="secondary" id="pho-agent-scan">Scan Enquiries & Workflows</button>
+          <button class="secondary" id="pho-agent-prepare">AI-Prepare New Enquiries</button>
           <button class="secondary" id="pho-security-scan">Run Security Draft Scan</button>
           <button class="primary" id="pho-agent-build">Build Next Founder-Approved Project</button>
         </div>
@@ -1705,6 +1706,21 @@ view.querySelectorAll('[data-download-draft]').forEach(button => {
       } catch (error) {
         showError(error.message || 'Agent scan failed.');
       } finally { button.disabled = false; }
+    });
+
+
+    document.getElementById('pho-agent-prepare').addEventListener('click', async event => {
+      const button=event.currentTarget;
+      if(!confirm('AI will analyse up to 10 unlinked new website enquiries and create internal workflows for review. No customer will be contacted and no project will be approved, built, paid, deployed or delivered. Continue?')) return;
+      button.disabled=true; showMessage('AI Manager is preparing new enquiry summaries...');
+      try{
+        const {data,error}=await sb.functions.invoke('phoonex-ai-agent',{body:{action:'prepare_enquiries'}});
+        if(error) throw error;
+        if(!data?.success) throw new Error(data?.error||'Enquiry preparation failed');
+        showResult('AI-prepared enquiry workflows',data);
+        showMessage((data.summary?.workflows_created||0)+' internal enquiry workflows prepared. Founder review remains required.');
+      }catch(error){showError(error.message||'Enquiry preparation failed.');}
+      finally{button.disabled=false;}
     });
 
     document.getElementById('pho-security-scan').addEventListener('click', async event => {
