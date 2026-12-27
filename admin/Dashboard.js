@@ -1672,6 +1672,7 @@ view.querySelectorAll('[data-download-draft]').forEach(button => {
           <button class="secondary" id="pho-security-scan">Run Security Draft Scan</button>
           <button class="primary" id="pho-agent-build">Build Next Founder-Approved Project</button>
           <button class="secondary" id="pho-agent-internal-test">Run Internal AI Agent Test</button>
+          <button class="secondary" id="pho-agent-retest-saved">Retest Latest Private Draft</button>
         </div>
         <div class="table-wrap">
           <table class="data-table">
@@ -1863,6 +1864,43 @@ view.querySelectorAll('[data-download-draft]').forEach(button => {
         const detail = { error: error.message || 'Internal AI Workforce test failed.', elapsed_seconds: Math.round((Date.now() - startedAt) / 1000) };
         showError(detail.error + ' — detailed response neeche dekhein.');
         showResult('Internal AI Workforce request error', detail);
+      } finally {
+        button.disabled = false;
+      }
+    });
+
+
+    document.getElementById('pho-agent-retest-saved').addEventListener('click', async event => {
+      const button = event.currentTarget;
+      if (!confirm('Latest saved synthetic draft V6 ko updated E2B runner se retest karna hai? Isse koi customer project ya production system change nahi hoga.')) return;
+      button.disabled = true;
+      const startedAt = Date.now();
+      try {
+        const refreshed = await sb.auth.refreshSession();
+        if (refreshed.error) throw new Error('Admin session refresh failed: ' + refreshed.error.message);
+        const token = refreshed.data?.session?.access_token;
+        if (!token) throw new Error('Admin session missing. Please sign in again.');
+        showMessage('Saved private draft V6 ka isolated E2B retest chal raha hai...');
+        const result = await sb.functions.invoke('phoonex-ai-agent', {
+          body: {
+            action: 'internal_stage',
+            stage: 'qa_retest',
+            workflow_id: '2d82e2b9-8985-4c41-840e-6d6cec9d1b82',
+            draft_id: '0056f815-853a-4a56-a14c-d46a7c17e75c'
+          },
+          headers: { Authorization: 'Bearer ' + token }
+        });
+        if (result.error) {
+          let detail = result.error.message || 'Saved draft retest failed';
+          try { if (result.error.context?.json) detail += '\\n' + JSON.stringify(await result.error.context.json(), null, 2); } catch (_) {}
+          throw new Error(detail);
+        }
+        await render();
+        showResult('Saved private draft E2B retest', result.data);
+        showMessage(result.data?.passed ? 'Saved private draft passed isolated E2B QA.' : 'Saved draft retest did not pass. Exact command output is shown below.');
+      } catch (error) {
+        showError(error.message || 'Saved draft retest failed.');
+        showResult('Saved private draft retest error', { error: error.message, elapsed_seconds: Math.round((Date.now() - startedAt) / 1000) });
       } finally {
         button.disabled = false;
       }
