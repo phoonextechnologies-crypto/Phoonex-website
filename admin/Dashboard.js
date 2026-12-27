@@ -1777,8 +1777,22 @@ view.querySelectorAll('[data-download-draft]').forEach(button => {
       showMessage('Internal AI Workforce test is running. Result load hone tak page open rakhein...');
       const startedAt = Date.now();
       try {
+        // Refresh the Supabase session before invoking the admin-only Edge Function.
+        // Pass the refreshed access token explicitly so a stale SDK session is not reused.
+        let { data: sessionData, error: sessionError } = await sb.auth.refreshSession();
+        if (sessionError) throw new Error('Admin session refresh failed. Please log out and sign in again: ' + sessionError.message);
+        let activeSession = sessionData?.session;
+        if (!activeSession?.access_token) {
+          const current = await sb.auth.getSession();
+          if (current.error) throw current.error;
+          activeSession = current.data?.session;
+        }
+        if (!activeSession?.access_token) {
+          throw new Error('Admin session missing. Please log out and sign in again.');
+        }
         const { data, error } = await sb.functions.invoke('phoonex-ai-agent', {
-          body: { action: 'build_internal_test', workflow_id: '2d82e2b9-8985-4c41-840e-6d6cec9d1b82' }
+          body: { action: 'build_internal_test', workflow_id: '2d82e2b9-8985-4c41-840e-6d6cec9d1b82' },
+          headers: { Authorization: 'Bearer ' + activeSession.access_token }
         });
         if (error) {
           let detail = error.message || 'Function request failed';
