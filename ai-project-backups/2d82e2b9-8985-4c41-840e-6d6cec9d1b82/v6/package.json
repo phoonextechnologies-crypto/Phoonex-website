@@ -1,0 +1,12 @@
+{
+  "name": "phoonex-independent-agents-test",
+  "version": "1.0.0",
+  "description": "Internal synthetic test for PHOONEX AI Workforce",
+  "scripts": {
+    "test": "node --test test/smoke.test.js"
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "^2.39.0"
+  },
+  "devDependencies": {}
+}
