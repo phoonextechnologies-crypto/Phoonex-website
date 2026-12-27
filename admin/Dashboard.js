@@ -1790,20 +1790,66 @@ view.querySelectorAll('[data-download-draft]').forEach(button => {
         if (!activeSession?.access_token) {
           throw new Error('Admin session missing. Please log out and sign in again.');
         }
-        const { data, error } = await sb.functions.invoke('phoonex-ai-agent', {
-          body: { action: 'build_internal_test', workflow_id: '2d82e2b9-8985-4c41-840e-6d6cec9d1b82' },
-          headers: { Authorization: 'Bearer ' + activeSession.access_token }
+        const workflowId = '2d82e2b9-8985-4c41-840e-6d6cec9d1b82';
+        const authHeaders = { Authorization: 'Bearer ' + activeSession.access_token };
+        const invokeChecked = async (slug, body) => {
+          const result = await sb.functions.invoke(slug, { body, headers: authHeaders });
+          if (result.error) {
+            let detail = result.error.message || (slug + ' request failed');
+            try {
+              if (result.error.context && typeof result.error.context.json === 'function') {
+                detail += '\\n' + JSON.stringify(await result.error.context.json(), null, 2);
+              }
+            } catch (_) {}
+            throw new Error(detail);
+          }
+          if (!result.data) throw new Error(slug + ' returned an empty response');
+          return result.data;
+        };
+        const stage = async (name, extra = {}) => invokeChecked('phoonex-ai-agent', {
+          action: 'internal_stage', stage: name, workflow_id: workflowId, ...extra
         });
-        if (error) {
-          let detail = error.message || 'Function request failed';
-          try {
-            if (error.context && typeof error.context.json === 'function') {
-              const body = await error.context.json();
-              detail += '\\n' + JSON.stringify(body, null, 2);
-            }
-          } catch (_) {}
-          throw new Error(detail);
+        showMessage('Stage 1/5: internal test claim ho raha hai...');
+        await stage('start');
+        let specialistResults;
+        try {
+          showMessage('Stage 2/5: Frontend aur Backend agents independently kaam kar rahe hain...');
+          specialistResults = await Promise.all([
+            invokeChecked('phoonex-frontend-agent', { workflow_id: workflowId }),
+            invokeChecked('phoonex-backend-agent', { workflow_id: workflowId })
+          ]);
+          if (specialistResults.some(x => !x.success)) throw new Error('One or more specialist agents did not complete successfully.');
+        } catch (workerError) {
+          try { await stage('specialists_failed', { reason: workerError.message || String(workerError) }); } catch (_) {}
+          throw workerError;
         }
+        showMessage('Stage 3/5: Developer integration private draft save kar raha hai...');
+        const integration = await stage('integrate');
+        if (!integration.success || !integration.draft_id) throw new Error('Integration did not return a saved private draft: ' + JSON.stringify(integration));
+        let finalDraftId = integration.draft_id;
+        showMessage('Stage 4/5: Isolated E2B QA test chal raha hai...');
+        let qa = await stage('qa_test', { draft_id: finalDraftId });
+        if (!qa.passed && qa.repair_required) {
+          showMessage('Stage 5/5: QA fail hua; repair alag request mein chal raha hai...');
+          const repair = await stage('qa_repair', { draft_id: finalDraftId });
+          if (repair.success && repair.repaired_draft_id) {
+            finalDraftId = repair.repaired_draft_id;
+            showMessage('Repaired private draft ka E2B retest chal raha hai...');
+            qa = await stage('qa_retest', { draft_id: finalDraftId });
+          } else {
+            qa.repair_result = repair;
+          }
+        }
+        const data = {
+          success: true,
+          built: true,
+          workflow_id: workflowId,
+          stages: { specialists: specialistResults, integration, qa },
+          automated_validation: { final_draft_id: finalDraftId, passed: qa.passed === true },
+          deployed: false,
+          delivered_to_customer: false,
+          founder_approval_required: true
+        };
         await render();
         showResult('Internal AI Workforce test result', data || { success: false, message: 'Function returned an empty response.' });
         if (!data?.success) {
