@@ -1872,21 +1872,38 @@ view.querySelectorAll('[data-download-draft]').forEach(button => {
 
     document.getElementById('pho-agent-retest-saved').addEventListener('click', async event => {
       const button = event.currentTarget;
-      if (!confirm('Latest saved synthetic draft V6 ko updated E2B runner se retest karna hai? Isse koi customer project ya production system change nahi hoga.')) return;
+      if (!confirm('Latest successfully QA-tested internal private draft ko dobara retest karna hai? Isse koi customer project ya production system change nahi hoga.')) return;
       button.disabled = true;
       const startedAt = Date.now();
       try {
+        const latestQa = await sb
+          .from('phoonex_ai_agent_runs')
+          .select('workflow_id, evidence, created_at')
+          .eq('agent_key', 'qa_reviewer')
+          .eq('action', 'independent_isolated_qa')
+          .eq('status', 'passed')
+          .eq('workflow_id', '2d82e2b9-8985-4c41-840e-6d6cec9d1b82')
+          .order('created_at', { ascending: false })
+          .limit(1)
+          .maybeSingle();
+        if (latestQa.error) throw latestQa.error;
+        const workflowId = latestQa.data?.workflow_id;
+        const draftId = latestQa.data?.evidence?.final_draft_id;
+        if (!workflowId || !draftId) {
+          throw new Error('Latest successful internal QA draft nahi mila. Pehle internal build aur QA complete karein.');
+        }
+
         const refreshed = await sb.auth.refreshSession();
         if (refreshed.error) throw new Error('Admin session refresh failed: ' + refreshed.error.message);
         const token = refreshed.data?.session?.access_token;
         if (!token) throw new Error('Admin session missing. Please sign in again.');
-        showMessage('Saved private draft V6 ka isolated E2B retest chal raha hai...');
+        showMessage('Latest saved private draft ka isolated E2B retest chal raha hai...');
         const result = await sb.functions.invoke('phoonex-ai-agent', {
           body: {
             action: 'internal_stage',
             stage: 'qa_retest',
-            workflow_id: '2d82e2b9-8985-4c41-840e-6d6cec9d1b82',
-            draft_id: '0056f815-853a-4a56-a14c-d46a7c17e75c'
+            workflow_id: workflowId,
+            draft_id: draftId
           },
           headers: { Authorization: 'Bearer ' + token }
         });
