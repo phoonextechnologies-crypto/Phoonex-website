@@ -1774,21 +1774,38 @@ view.querySelectorAll('[data-download-draft]').forEach(button => {
       const button = event.currentTarget;
       if (!confirm('Sirf PHOONEX ke synthetic internal test project par Frontend + Backend agents, integration aur isolated E2B QA run hoga. Koi real customer data, contact, payment, deployment ya delivery nahi hogi. Test shuru karein?')) return;
       button.disabled = true;
-      showMessage('Internal AI Workforce test is running. Please keep this page open...');
+      showMessage('Internal AI Workforce test is running. Result load hone tak page open rakhein...');
+      const startedAt = Date.now();
       try {
         const { data, error } = await sb.functions.invoke('phoonex-ai-agent', {
           body: { action: 'build_internal_test', workflow_id: '2d82e2b9-8985-4c41-840e-6d6cec9d1b82' }
         });
-        if (error) throw error;
-        showResult('Internal AI Workforce test result', data);
-        if (!data?.success) throw new Error(data?.error || data?.message || 'Internal test failed');
-        showMessage(data.automated_validation?.passed
-          ? 'Internal specialist generation, integration and isolated QA completed successfully.'
-          : 'Internal build completed, but QA did not pass. Review the result before further work.');
+        if (error) {
+          let detail = error.message || 'Function request failed';
+          try {
+            if (error.context && typeof error.context.json === 'function') {
+              const body = await error.context.json();
+              detail += '\\n' + JSON.stringify(body, null, 2);
+            }
+          } catch (_) {}
+          throw new Error(detail);
+        }
         await render();
+        showResult('Internal AI Workforce test result', data || { success: false, message: 'Function returned an empty response.' });
+        if (!data?.success) {
+          showError(data?.error || data?.message || 'Internal test failed. Details are shown below.');
+        } else {
+          showMessage(data.automated_validation?.passed
+            ? 'Internal specialist generation, integration and isolated QA completed successfully.'
+            : 'Internal build completed, but QA did not pass. Review the result below.');
+        }
       } catch (error) {
-        showError(error.message || 'Internal AI Workforce test failed.');
-      } finally { button.disabled = false; }
+        const detail = { error: error.message || 'Internal AI Workforce test failed.', elapsed_seconds: Math.round((Date.now() - startedAt) / 1000) };
+        showError(detail.error + ' — detailed response neeche dekhein.');
+        showResult('Internal AI Workforce request error', detail);
+      } finally {
+        button.disabled = false;
+      }
     });
 
     document.getElementById('pho-agent-build').addEventListener('click', async event => {
