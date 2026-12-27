@@ -1,0 +1,93 @@
+{
+  "workflow_id": "2d82e2b9-8985-4c41-840e-6d6cec9d1b82",
+  "original_draft_id": "f91f34e7-ccdb-445b-8321-5cfdb23e00a8",
+  "repaired_draft_id": "0056f815-853a-4a56-a14c-d46a7c17e75c",
+  "version": 6,
+  "files": [
+    {
+      "path": "index.html",
+      "purpose": "Single-page landing structure with semantic sections, navigation, hero, service cards, and contact form.",
+      "storage_path": "2d82e2b9-8985-4c41-840e-6d6cec9d1b82/v6/index.html",
+      "size_bytes": 3375,
+      "content_type": "text/html"
+    },
+    {
+      "path": "styles.css",
+      "purpose": "Responsive styling, accessible focus states, grid layouts, and form feedback colors.",
+      "storage_path": "2d82e2b9-8985-4c41-840e-6d6cec9d1b82/v6/styles.css",
+      "size_bytes": 3589,
+      "content_type": "text/css"
+    },
+    {
+      "path": "app.js",
+      "purpose": "Client-side form validation, loading states, and contract-compliant fetch submission to backend demo-enquiry endpoint.",
+      "storage_path": "2d82e2b9-8985-4c41-840e-6d6cec9d1b82/v6/app.js",
+      "size_bytes": 2742,
+      "content_type": "text/javascript"
+    },
+    {
+      "path": "supabase/migrations/20260330000000_demo_enquiries.sql",
+      "purpose": "SQL migration creating demo_enquiries table with RLS enabled and policy for anonymous inserts.",
+      "storage_path": "2d82e2b9-8985-4c41-840e-6d6cec9d1b82/v6/supabase/migrations/20260330000000_demo_enquiries.sql",
+      "size_bytes": 701,
+      "content_type": "text/plain"
+    },
+    {
+      "path": "supabase/functions/demo-enquiry/index.ts",
+      "purpose": "Supabase Edge Function handling validation and insertion of demo enquiries.",
+      "storage_path": "2d82e2b9-8985-4c41-840e-6d6cec9d1b82/v6/supabase/functions/demo-enquiry/index.ts",
+      "size_bytes": 3815,
+      "content_type": "text/plain"
+    },
+    {
+      "path": "supabase/functions/demo-enquiry/test.ts",
+      "purpose": "Unit/integration test assertions for the demo-enquiry Edge Function contract.",
+      "storage_path": "2d82e2b9-8985-4c41-840e-6d6cec9d1b82/v6/supabase/functions/demo-enquiry/test.ts",
+      "size_bytes": 480,
+      "content_type": "text/plain"
+    },
+    {
+      "path": ".env.example",
+      "purpose": "Template configuration for Supabase environment variables including ALLOWED_ORIGIN.",
+      "storage_path": "2d82e2b9-8985-4c41-840e-6d6cec9d1b82/v6/.env.example",
+      "size_bytes": 179,
+      "content_type": "text/plain"
+    },
+    {
+      "path": "package.json",
+      "purpose": "Root package configuration with test scripts for QA validation.",
+      "storage_path": "2d82e2b9-8985-4c41-840e-6d6cec9d1b82/v6/package.json",
+      "size_bytes": 292,
+      "content_type": "application/json"
+    },
+    {
+      "path": "test/smoke.test.js",
+      "purpose": "Automated Node test verifying file integrity and contract alignment.",
+      "storage_path": "2d82e2b9-8985-4c41-840e-6d6cec9d1b82/v6/test/smoke.test.js",
+      "size_bytes": 783,
+      "content_type": "text/javascript"
+    },
+    {
+      "path": "README.md",
+      "purpose": "Setup instructions and Founder operational guidance.",
+      "storage_path": "2d82e2b9-8985-4c41-840e-6d6cec9d1b82/v6/README.md",
+      "size_bytes": 537,
+      "content_type": "text/markdown"
+    },
+    {
+      "path": "CODE_REVIEW.md",
+      "purpose": "AI-generated code review report",
+      "storage_path": "2d82e2b9-8985-4c41-840e-6d6cec9d1b82/v6/CODE_REVIEW.md",
+      "size_bytes": 770,
+      "content_type": "text/markdown"
+    },
+    {
+      "path": "CODE_REPAIR_REPORT.md",
+      "purpose": "Existing draft repair report",
+      "storage_path": "2d82e2b9-8985-4c41-840e-6d6cec9d1b82/v6/CODE_REPAIR_REPORT.md",
+      "size_bytes": 900,
+      "content_type": "text/markdown"
+    }
+  ],
+  "created_at": "2026-12-27T11:25:21.526Z"
+}
