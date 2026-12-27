@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PHOONEX AI Workforce - Independent Agents</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container">
+      <a href="#" class="logo">PHOONEX <span class="badge">Internal</span></a>
+      <nav aria-label="Main Navigation">
+        <ul class="nav-links">
+          <li><a href="#services">Services</a></li>
+          <li><a href="#about">About</a></li>
+          <li><a href="#contact" class="btn-nav">Contact Test</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="container">
+        <h1>Internal AI Workforce Integration</h1>
+        <p>Synthetic agent simulation and secure edge health verification. Non-customer internal test environment.</p>
+        <div class="hero-actions">
+          <a href="#contact" class="btn btn-primary">Run Integration Test</a>
+          <a href="#services" class="btn btn-secondary">View Agents</a>
+        </div>
+      </div>
+    </section>
+
+    <section id="services" class="services">
+      <div class="container">
+        <h2>Active Agent Modules</h2>
+        <div class="grid" id="service-grid">
+          <article class="card">
+            <h3>Health Sentinel</h3>
+            <p>Monitors Supabase Edge Function latency and database RLS policies.</p>
+          </article>
+          <article class="card">
+            <h3>Enquiry Synthesizer</h3>
+            <p>Validates schema compliance for incoming demo enquiries payloads.</p>
+          </article>
+          <article class="card">
+            <h3>Secure Relay</h3>
+            <p>Ensures zero external contact and blocks unauthorized egress.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="contact" class="contact">
+      <div class="container">
+        <h2>Enquiry Integration Test</h2>
+        <form id="enquiry-form" novalidate>
+          <div class="form-group">
+            <label for="name">Agent / Tester Name</label>
+            <input type="text" id="name" name="name" required aria-describedby="name-error">
+            <span id="name-error" class="error-message" aria-live="polite"></span>
+          </div>
+          <div class="form-group">
+            <label for="email">Internal Email</label>
+            <input type="email" id="email" name="email" required aria-describedby="email-error">
+            <span id="email-error" class="error-message" aria-live="polite"></span>
+          </div>
+          <div class="form-group">
+            <label for="message">Test Payload Message</label>
+            <textarea id="message" name="message" rows="4" required aria-describedby="message-error"></textarea>
+            <span id="message-error" class="error-message" aria-live="polite"></span>
+          </div>
+          <button type="submit" class="btn btn-primary" id="submit-btn">Submit Test Payload</button>
+          <div id="form-status" class="status-message" aria-live="polite"></div>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <p>&copy; PHOONEX Internal AI Workforce Test. No production deployment.</p>
+    </div>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
