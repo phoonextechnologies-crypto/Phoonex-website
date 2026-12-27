@@ -1672,7 +1672,7 @@ view.querySelectorAll('[data-download-draft]').forEach(button => {
           <button class="secondary" id="pho-security-scan">Run Security Draft Scan</button>
           <button class="primary" id="pho-agent-build">Build Next Founder-Approved Project</button>
           <button class="secondary" id="pho-agent-internal-test">Run Internal AI Agent Test</button>
-          <button class="secondary" id="pho-agent-retest-saved">Retest Latest Private Draft</button>
+          <button class="secondary" id="pho-agent-retest-saved">Retest Latest Founder-Approved Draft</button>
         </div>
         <div class="table-wrap">
           <table class="data-table">
@@ -1872,31 +1872,35 @@ view.querySelectorAll('[data-download-draft]').forEach(button => {
 
     document.getElementById('pho-agent-retest-saved').addEventListener('click', async event => {
       const button = event.currentTarget;
-      const workflowId = '8c6189f1-0664-40d4-a17a-85837e5edefe';
       button.disabled = true;
       const startedAt = Date.now();
       try {
-        const { data: workflow, error: workflowError } = await sb
+        const { data: workflows, error: workflowError } = await sb
           .from('agent_workflows')
-          .select('id, project_title, customer_name, status, admin_approved, requirements')
-          .eq('id', workflowId)
-          .maybeSingle();
+          .select('id, project_title, customer_name, status, admin_approved, requirements, updated_at')
+          .eq('admin_approved', true)
+          .in('status', ['approved', 'building', 'ready_for_review'])
+          .order('updated_at', { ascending: false })
+          .limit(50);
         if (workflowError) throw workflowError;
-        if (!workflow || workflow.admin_approved !== true ||
-            workflow.requirements?.pho_internal_test === true ||
-            !['approved', 'building', 'ready_for_review'].includes(workflow.status)) {
-          throw new Error('Selected customer workflow is not Founder-approved or is not eligible for isolated QA.');
+        const eligibleWorkflows = (workflows || []).filter(workflow =>
+          workflow.requirements?.pho_internal_test !== true
+        );
+        if (!eligibleWorkflows.length) {
+          throw new Error('Koi Founder-approved customer project QA ke liye eligible nahi mila.');
         }
-
-        const { data: draft, error: draftError } = await sb
+        const workflowById = new Map(eligibleWorkflows.map(workflow => [workflow.id, workflow]));
+        const { data: drafts, error: draftError } = await sb
           .from('ai_project_drafts')
-          .select('id, version, file_count, created_at')
-          .eq('workflow_id', workflowId)
+          .select('id, workflow_id, version, file_count, created_at')
+          .in('workflow_id', eligibleWorkflows.map(workflow => workflow.id))
           .order('created_at', { ascending: false })
-          .limit(1)
-          .maybeSingle();
+          .limit(100);
         if (draftError) throw draftError;
-        if (!draft?.id) throw new Error('Selected customer workflow has no saved private draft.');
+        const draft = (drafts || []).find(item => workflowById.has(item.workflow_id));
+        if (!draft?.id) throw new Error('Eligible Founder-approved customer project ka saved private draft nahi mila.');
+        const workflow = workflowById.get(draft.workflow_id);
+        const workflowId = workflow.id;
 
         const label = (workflow.project_title || 'Customer project') +
           ' — ' + (workflow.customer_name || 'Customer') +
