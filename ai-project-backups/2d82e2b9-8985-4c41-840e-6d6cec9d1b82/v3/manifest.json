@@ -1,0 +1,80 @@
+{
+  "workflow_id": "2d82e2b9-8985-4c41-840e-6d6cec9d1b82",
+  "draft_id": "ccfd860e-a809-4d8e-b6a3-2f8f2becb601",
+  "project_title": "PHOONEX Independent Agents Integration Test",
+  "version": 3,
+  "backed_up_at": "2026-12-27T11:05:20.957Z",
+  "files": [
+    {
+      "path": "index.html",
+      "purpose": "Main accessible single-page layout including navigation, hero section, service cards, and contact form.",
+      "storage_path": "2d82e2b9-8985-4c41-840e-6d6cec9d1b82/v3/index.html",
+      "size_bytes": 3067,
+      "content_type": "text/html"
+    },
+    {
+      "path": "styles.css",
+      "purpose": "Responsive styling, layout system, and state indicators for success/error/loading.",
+      "storage_path": "2d82e2b9-8985-4c41-840e-6d6cec9d1b82/v3/styles.css",
+      "size_bytes": 2874,
+      "content_type": "text/css"
+    },
+    {
+      "path": "app.js",
+      "purpose": "Client-side form validation, asynchronous submission handling matching the reconciled `/functions/v1/enquiries` endpoint, and state rendering.",
+      "storage_path": "2d82e2b9-8985-4c41-840e-6d6cec9d1b82/v3/app.js",
+      "size_bytes": 2522,
+      "content_type": "text/javascript"
+    },
+    {
+      "path": "supabase/migrations/20260309000000_create_enquiries.sql",
+      "purpose": "SQL migration to create demo enquiries table with strict RLS policies.",
+      "storage_path": "2d82e2b9-8985-4c41-840e-6d6cec9d1b82/v3/supabase/migrations/20260309000000_create_enquiries.sql",
+      "size_bytes": 607,
+      "content_type": "text/plain"
+    },
+    {
+      "path": "supabase/functions/enquiries/index.ts",
+      "purpose": "Deno Edge Function handling health check GET requests and secure enquiries POST inserts.",
+      "storage_path": "2d82e2b9-8985-4c41-840e-6d6cec9d1b82/v3/supabase/functions/enquiries/index.ts",
+      "size_bytes": 4123,
+      "content_type": "text/plain"
+    },
+    {
+      "path": "package.json",
+      "purpose": "Root package configuration containing dependencies and non-interactive test script.",
+      "storage_path": "2d82e2b9-8985-4c41-840e-6d6cec9d1b82/v3/package.json",
+      "size_bytes": 370,
+      "content_type": "application/json"
+    },
+    {
+      "path": "test/integration.test.js",
+      "purpose": "Automated integration test exercising payload validation, API contract structure, and environment consistency.",
+      "storage_path": "2d82e2b9-8985-4c41-840e-6d6cec9d1b82/v3/test/integration.test.js",
+      "size_bytes": 1594,
+      "content_type": "text/javascript"
+    },
+    {
+      "path": ".env.example",
+      "purpose": "Template for required environment variables.",
+      "storage_path": "2d82e2b9-8985-4c41-840e-6d6cec9d1b82/v3/.env.example",
+      "size_bytes": 144,
+      "content_type": "text/plain"
+    },
+    {
+      "path": "README.md",
+      "purpose": "Setup instructions and project overview.",
+      "storage_path": "2d82e2b9-8985-4c41-840e-6d6cec9d1b82/v3/README.md",
+      "size_bytes": 813,
+      "content_type": "text/markdown"
+    },
+    {
+      "path": "CODE_REVIEW.md",
+      "purpose": "AI-generated code review report",
+      "storage_path": "2d82e2b9-8985-4c41-840e-6d6cec9d1b82/v3/CODE_REVIEW.md",
+      "size_bytes": 3075,
+      "content_type": "text/markdown"
+    }
+  ],
+  "code_review_completed": true
+}
