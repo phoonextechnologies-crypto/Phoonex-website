@@ -1872,52 +1872,65 @@ view.querySelectorAll('[data-download-draft]').forEach(button => {
 
     document.getElementById('pho-agent-retest-saved').addEventListener('click', async event => {
       const button = event.currentTarget;
-      if (!confirm('Latest successfully QA-tested internal private draft ko dobara retest karna hai? Isse koi customer project ya production system change nahi hoga.')) return;
+      const workflowId = '8c6189f1-0664-40d4-a17a-85837e5edefe';
       button.disabled = true;
       const startedAt = Date.now();
       try {
-        const latestQa = await sb
-          .from('phoonex_ai_agent_runs')
-          .select('workflow_id, evidence, created_at')
-          .eq('agent_key', 'qa_reviewer')
-          .eq('action', 'independent_isolated_qa')
-          .eq('status', 'passed')
-          .eq('workflow_id', '2d82e2b9-8985-4c41-840e-6d6cec9d1b82')
+        const { data: workflow, error: workflowError } = await sb
+          .from('agent_workflows')
+          .select('id, project_title, customer_name, status, admin_approved, requirements')
+          .eq('id', workflowId)
+          .maybeSingle();
+        if (workflowError) throw workflowError;
+        if (!workflow || workflow.admin_approved !== true ||
+            workflow.requirements?.pho_internal_test === true ||
+            !['approved', 'building', 'ready_for_review'].includes(workflow.status)) {
+          throw new Error('Selected customer workflow is not Founder-approved or is not eligible for isolated QA.');
+        }
+
+        const { data: draft, error: draftError } = await sb
+          .from('ai_project_drafts')
+          .select('id, version, file_count, created_at')
+          .eq('workflow_id', workflowId)
           .order('created_at', { ascending: false })
           .limit(1)
           .maybeSingle();
-        if (latestQa.error) throw latestQa.error;
-        const workflowId = latestQa.data?.workflow_id;
-        const draftId = latestQa.data?.evidence?.final_draft_id;
-        if (!workflowId || !draftId) {
-          throw new Error('Latest successful internal QA draft nahi mila. Pehle internal build aur QA complete karein.');
-        }
+        if (draftError) throw draftError;
+        if (!draft?.id) throw new Error('Selected customer workflow has no saved private draft.');
+
+        const label = (workflow.project_title || 'Customer project') +
+          ' — ' + (workflow.customer_name || 'Customer') +
+          ' — V' + draft.version;
+        if (!confirm('Run isolated E2B QA on this existing private draft?\n' + label +
+          '\nNo new version, deployment, or customer delivery will be created.')) return;
 
         const refreshed = await sb.auth.refreshSession();
         if (refreshed.error) throw new Error('Admin session refresh failed: ' + refreshed.error.message);
         const token = refreshed.data?.session?.access_token;
         if (!token) throw new Error('Admin session missing. Please sign in again.');
-        showMessage('Latest saved private draft ka isolated E2B retest chal raha hai...');
+        showMessage('Existing customer private draft ka isolated E2B QA chal raha hai...');
         const result = await sb.functions.invoke('phoonex-ai-agent', {
           body: {
             action: 'internal_stage',
             stage: 'qa_retest',
             workflow_id: workflowId,
-            draft_id: draftId
+            draft_id: draft.id
           },
           headers: { Authorization: 'Bearer ' + token }
         });
         if (result.error) {
           let detail = result.error.message || 'Saved draft retest failed';
-          try { if (result.error.context?.json) detail += '\\n' + JSON.stringify(await result.error.context.json(), null, 2); } catch (_) {}
+          try { if (result.error.context?.json) detail += '\n' + JSON.stringify(await result.error.context.json(), null, 2); } catch (_) {}
           throw new Error(detail);
         }
         await render();
-        showResult('Saved private draft E2B retest', result.data);
-        showMessage(result.data?.passed ? 'Saved private draft passed isolated E2B QA.' : 'Saved draft retest did not pass. Exact command output is shown below.');
+        showResult('Customer private draft E2B QA retest', result.data);
+        showMessage(result.data?.passed
+          ? 'Customer private draft passed isolated E2B QA. Founder review remains required.'
+          : 'Customer draft QA did not pass. No deployment or delivery occurred.');
       } catch (error) {
-        showError(error.message || 'Saved draft retest failed.');
-        showResult('Saved private draft retest error', { error: error.message, elapsed_seconds: Math.round((Date.now() - startedAt) / 1000) });
+        showError(error.message || 'Customer draft retest failed.');
+        showResult('Customer private draft retest error', { error: error.message, elapsed_seconds: Math.round((Date.now() - startedAt) / 1000) });
       } finally {
         button.disabled = false;
       }
