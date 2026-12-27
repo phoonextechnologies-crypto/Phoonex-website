@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PHOONEX Independent Agents</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container nav-container">
+      <a href="#" class="logo">PHOONEX</a>
+      <nav aria-label="Main Navigation">
+        <ul class="nav-links">
+          <li><a href="#services">Services</a></li>
+          <li><a href="#contact">Contact</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="container hero-content">
+        <h1>Internal AI Workforce Integration</h1>
+        <p>Synthetic test environment for autonomous agent communication and reliable edge processing.</p>
+        <a href="#contact" class="btn btn-primary">Run Test Enquiry</a>
+      </div>
+    </section>
+
+    <section id="services" class="services">
+      <div class="container">
+        <h2>Agent Services</h2>
+        <div class="grid">
+          <article class="card">
+            <h3>Edge Diagnostics</h3>
+            <p>Validate Supabase health checks and secure table RLS integrations.</p>
+          </article>
+          <article class="card">
+            <h3>Synthetic Payload</h3>
+            <p>Simulate inbound lead enquiries safely without external data pollution.</p>
+          </article>
+          <article class="card">
+            <h3>Secure Handshake</h3>
+            <p>Ensure strict API contracts between frontend UI and serverless backend.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="contact" class="contact">
+      <div class="container">
+        <h2>Integration Contact Form</h2>
+        <form id="enquiryForm" novalidate>
+          <div class="form-group">
+            <label for="name">Name</label>
+            <input type="text" id="name" name="name" required aria-describedby="nameError">
+            <span id="nameError" class="error-message" aria-live="polite"></span>
+          </div>
+          <div class="form-group">
+            <label for="email">Email</label>
+            <input type="email" id="email" name="email" required aria-describedby="emailError">
+            <span id="emailError" class="error-message" aria-live="polite"></span>
+          </div>
+          <div class="form-group">
+            <label for="message">Message</label>
+            <textarea id="message" name="message" rows="4" required aria-describedby="messageError"></textarea>
+            <span id="messageError" class="error-message" aria-live="polite"></span>
+          </div>
+          <button type="submit" class="btn btn-primary" id="submitBtn">Submit Enquiry</button>
+          <div id="formStatus" class="form-status" aria-live="polite"></div>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <p>&copy; PHOONEX Internal Test. No external contact.</p>
+    </div>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
