@@ -1,0 +1,14 @@
+{
+  "name": "phoonex-independent-agents-test",
+  "version": "1.0.0",
+  "description": "Internal AI Workforce Integration Test for PHOONEX",
+  "main": "app.js",
+  "scripts": {
+    "test": "node --test test/integration.test.js",
+    "build": "echo 'Static site build complete'"
+  },
+  "devDependencies": {},
+  "dependencies": {
+    "@supabase/supabase-js": "^2.39.0"
+  }
+}
