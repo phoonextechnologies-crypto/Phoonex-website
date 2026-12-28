@@ -1,0 +1,16 @@
+{
+  "name": "clothing-brand-website",
+  "version": "1.0.0",
+  "type": "module",
+  "description": "Clothing brand e-commerce showcase with direct WhatsApp ordering",
+  "scripts": {
+    "test": "node --test test/app.test.js"
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "^2.39.0"
+  },
+  "devDependencies": {},
+  "engines": {
+    "node": ">=22.0.0"
+  }
+}
