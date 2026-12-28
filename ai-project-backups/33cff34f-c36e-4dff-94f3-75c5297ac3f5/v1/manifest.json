@@ -1,0 +1,80 @@
+{
+  "workflow_id": "33cff34f-c36e-4dff-94f3-75c5297ac3f5",
+  "draft_id": "be056845-4f79-470d-95a8-e4159fafb30c",
+  "project_title": "Clothing Brand Website",
+  "version": 1,
+  "backed_up_at": "2026-12-28T19:23:46.820Z",
+  "files": [
+    {
+      "path": "index.html",
+      "purpose": "Main storefront page layout with hero, about, product grid, modals, and WhatsApp ordering support.",
+      "storage_path": "33cff34f-c36e-4dff-94f3-75c5297ac3f5/v1/index.html",
+      "size_bytes": 2143,
+      "content_type": "text/html"
+    },
+    {
+      "path": "style.css",
+      "purpose": "Responsive styling, typography, grid layouts, and modal states for the clothing storefront.",
+      "storage_path": "33cff34f-c36e-4dff-94f3-75c5297ac3f5/v1/style.css",
+      "size_bytes": 2687,
+      "content_type": "text/css"
+    },
+    {
+      "path": "script.js",
+      "purpose": "Frontend storefront logic handling product rendering, modal details, and WhatsApp order dispatch.",
+      "storage_path": "33cff34f-c36e-4dff-94f3-75c5297ac3f5/v1/script.js",
+      "size_bytes": 5688,
+      "content_type": "text/javascript"
+    },
+    {
+      "path": "supabase/migrations/20261216000000_clothing_schema.sql",
+      "purpose": "Supabase migration schema creating categories and products tables with public RLS policies.",
+      "storage_path": "33cff34f-c36e-4dff-94f3-75c5297ac3f5/v1/supabase/migrations/20261216000000_clothing_schema.sql",
+      "size_bytes": 958,
+      "content_type": "text/plain"
+    },
+    {
+      "path": "supabase/functions/create-whatsapp-order/index.ts",
+      "purpose": "Supabase Edge Function validating order requests and generating formatted WhatsApp direct-chat URLs.",
+      "storage_path": "33cff34f-c36e-4dff-94f3-75c5297ac3f5/v1/supabase/functions/create-whatsapp-order/index.ts",
+      "size_bytes": 3308,
+      "content_type": "text/plain"
+    },
+    {
+      "path": "package.json",
+      "purpose": "Root package manifest declaring project dependencies, ESM module type, and automated test suite scripts.",
+      "storage_path": "33cff34f-c36e-4dff-94f3-75c5297ac3f5/v1/package.json",
+      "size_bytes": 360,
+      "content_type": "application/json"
+    },
+    {
+      "path": "test/app.test.js",
+      "purpose": "Automated test suite verifying structural integrity, WhatsApp URL construction, and validation logic.",
+      "storage_path": "33cff34f-c36e-4dff-94f3-75c5297ac3f5/v1/test/app.test.js",
+      "size_bytes": 1510,
+      "content_type": "text/javascript"
+    },
+    {
+      "path": ".env.example",
+      "purpose": "Template environment configuration for Supabase and WhatsApp business integration.",
+      "storage_path": "33cff34f-c36e-4dff-94f3-75c5297ac3f5/v1/.env.example",
+      "size_bytes": 176,
+      "content_type": "text/plain"
+    },
+    {
+      "path": "README.md",
+      "purpose": "Complete setup instructions, configuration guide, and testing instructions for Founder and developers.",
+      "storage_path": "33cff34f-c36e-4dff-94f3-75c5297ac3f5/v1/README.md",
+      "size_bytes": 1050,
+      "content_type": "text/markdown"
+    },
+    {
+      "path": "CODE_REVIEW.md",
+      "purpose": "AI-generated code review report",
+      "storage_path": "33cff34f-c36e-4dff-94f3-75c5297ac3f5/v1/CODE_REVIEW.md",
+      "size_bytes": 3133,
+      "content_type": "text/markdown"
+    }
+  ],
+  "code_review_completed": true
+}
