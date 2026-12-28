@@ -1870,21 +1870,41 @@ view.querySelectorAll('[data-download-draft]').forEach(button => {
     });
 
 
-    async function runDirectDraftQA(workflowId, draftId) {
+    async function runDirectDraftQA(workflowId, draftId, existingRunId = null) {
       const startedAt = new Date().toISOString();
-      const { data: run, error: insertError } = await sb
-        .from('phoonex_ai_agent_runs')
-        .insert({
-          agent_key: 'qa_reviewer',
-          workflow_id: workflowId,
-          action: 'independent_isolated_qa',
-          status: 'running',
-          input_summary: 'Direct isolated E2B QA request for saved private draft ' + draftId,
-          started_at: startedAt
-        })
-        .select('id')
-        .single();
-      if (insertError) throw insertError;
+      let run;
+      if (existingRunId) {
+        const { data, error } = await sb
+          .from('phoonex_ai_agent_runs')
+          .update({
+            status: 'running',
+            started_at: startedAt,
+            input_summary: 'Direct isolated E2B QA request for saved private draft ' + draftId,
+            output_summary: null,
+            evidence: { final_draft_id: draftId, dispatch: 'direct_dashboard_invocation' }
+          })
+          .eq('id', existingRunId)
+          .eq('status', 'queued')
+          .select('id')
+          .single();
+        if (error) throw error;
+        run = data;
+      } else {
+        const { data, error } = await sb
+          .from('phoonex_ai_agent_runs')
+          .insert({
+            agent_key: 'qa_reviewer',
+            workflow_id: workflowId,
+            action: 'independent_isolated_qa',
+            status: 'running',
+            input_summary: 'Direct isolated E2B QA request for saved private draft ' + draftId,
+            started_at: startedAt
+          })
+          .select('id')
+          .single();
+        if (error) throw error;
+        run = data;
+      }
 
       try {
         // Call the authenticated E2B runner directly, outside the Central Manager request.
@@ -2003,8 +2023,26 @@ view.querySelectorAll('[data-download-draft]').forEach(button => {
         const { data, error } = await sb.functions.invoke('phoonex-ai-agent', { body: { action: 'build_next' } });
         if (error) throw error;
         if (!data?.success) throw new Error(data?.message || data?.error || 'Build failed');
-        showResult('Build and validation result', data);
-        showMessage(data.built ? 'Build result received. Founder review is still required.' : (data.message || 'No approved project is waiting.'));
+        if (data.built && data.draft_id) {
+          showResult('Private draft saved; QA queued', data);
+          showMessage('Private draft saved. Ab isolated E2B QA ko separate request mein chala rahe hain...');
+          const qaData = await runDirectDraftQA(data.workflow_id, data.draft_id, data.qa_run_id || null);
+          const combined = {
+            ...data,
+            automated_validation: {
+              final_draft_id: data.draft_id,
+              passed: qaData?.success === true && qaData?.execution?.status === 'passed'
+            },
+            qa_result: qaData
+          };
+          showResult('Build and independent E2B QA result', combined);
+          showMessage(combined.automated_validation.passed
+            ? 'Build aur isolated E2B QA pass. Founder review abhi bhi required hai.'
+            : 'Draft save hua, lekin E2B QA pass nahi hua. No deployment or delivery occurred.');
+        } else {
+          showResult('Build and validation result', data);
+          showMessage(data.message || 'No approved project is waiting for development.');
+        }
       } catch (error) {
         showError(error.message || 'Build failed.');
       } finally { button.disabled = false; }
