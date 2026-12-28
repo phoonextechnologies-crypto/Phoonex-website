@@ -1870,6 +1870,77 @@ view.querySelectorAll('[data-download-draft]').forEach(button => {
     });
 
 
+    async function runDirectDraftQA(workflowId, draftId) {
+      const startedAt = new Date().toISOString();
+      const { data: run, error: insertError } = await sb
+        .from('phoonex_ai_agent_runs')
+        .insert({
+          agent_key: 'qa_reviewer',
+          workflow_id: workflowId,
+          action: 'independent_isolated_qa',
+          status: 'running',
+          input_summary: 'Direct isolated E2B QA request for saved private draft ' + draftId,
+          started_at: startedAt
+        })
+        .select('id')
+        .single();
+      if (insertError) throw insertError;
+
+      try {
+        // Call the authenticated E2B runner directly, outside the Central Manager request.
+        const { data, error } = await sb.functions.invoke('phoonex-ai-test-draft', {
+          body: { workflow_id: workflowId, draft_id: draftId }
+        });
+        if (error) {
+          let detail = error.message || 'Direct E2B QA request failed';
+          try {
+            if (error.context?.json) detail += '\\n' + JSON.stringify(await error.context.json(), null, 2);
+          } catch (_) {}
+          throw new Error(detail);
+        }
+
+        const passed = data?.success === true && data?.execution?.status === 'passed';
+        const completedAt = new Date().toISOString();
+        const { error: runUpdateError } = await sb
+          .from('phoonex_ai_agent_runs')
+          .update({
+            status: passed ? 'passed' : 'failed',
+            output_summary: passed
+              ? 'Direct isolated E2B QA passed. Founder review remains required.'
+              : ('Direct isolated E2B QA did not pass: ' + String(data?.execution?.details || data?.error || 'No execution details')).slice(0, 1800),
+            evidence: { final_draft_id: draftId, execution_status: data?.execution?.status || 'not_run', test_result: data },
+            completed_at: completedAt
+          })
+          .eq('id', run.id);
+        if (runUpdateError) throw runUpdateError;
+
+        const { error: workflowUpdateError } = await sb
+          .from('agent_workflows')
+          .update({
+            status: passed ? 'ready_for_review' : 'building',
+            progress_percentage: passed ? 90 : 75,
+            testing_notes: passed
+              ? 'Founder-approved customer project passed isolated E2B QA for the saved private draft. Founder review required; no deployment or delivery.'
+              : 'Founder-approved customer project did not pass isolated E2B QA. Review and repair required; no deployment or delivery.',
+            updated_at: completedAt
+          })
+          .eq('id', workflowId)
+          .eq('admin_approved', true);
+        if (workflowUpdateError) throw workflowUpdateError;
+
+        return { ...data, qa_run_id: run.id };
+      } catch (error) {
+        const completedAt = new Date().toISOString();
+        await sb.from('phoonex_ai_agent_runs').update({
+          status: 'failed',
+          output_summary: ('Direct E2B QA invocation failed: ' + String(error?.message || error)).slice(0, 1800),
+          evidence: { final_draft_id: draftId, invocation_error: String(error?.message || error) },
+          completed_at: completedAt
+        }).eq('id', run.id);
+        throw error;
+      }
+    }
+
     document.getElementById('pho-agent-retest-saved').addEventListener('click', async event => {
       const button = event.currentTarget;
       button.disabled = true;
@@ -1908,28 +1979,11 @@ view.querySelectorAll('[data-download-draft]').forEach(button => {
         if (!confirm('Run isolated E2B QA on this existing private draft?\n' + label +
           '\nNo new version, deployment, or customer delivery will be created.')) return;
 
-        const refreshed = await sb.auth.refreshSession();
-        if (refreshed.error) throw new Error('Admin session refresh failed: ' + refreshed.error.message);
-        const token = refreshed.data?.session?.access_token;
-        if (!token) throw new Error('Admin session missing. Please sign in again.');
-        showMessage('Existing customer private draft ka isolated E2B QA chal raha hai...');
-        const result = await sb.functions.invoke('phoonex-ai-agent', {
-          body: {
-            action: 'internal_stage',
-            stage: 'qa_retest',
-            workflow_id: workflowId,
-            draft_id: draft.id
-          },
-          headers: { Authorization: 'Bearer ' + token }
-        });
-        if (result.error) {
-          let detail = result.error.message || 'Saved draft retest failed';
-          try { if (result.error.context?.json) detail += '\n' + JSON.stringify(await result.error.context.json(), null, 2); } catch (_) {}
-          throw new Error(detail);
-        }
+        showMessage('Saved private draft ka direct isolated E2B QA chal raha hai; Central Manager timeout path bypass kiya gaya hai...');
+        const qaData = await runDirectDraftQA(workflowId, draft.id);
         await render();
-        showResult('Customer private draft E2B QA retest', result.data);
-        showMessage(result.data?.passed
+        showResult('Customer private draft E2B QA retest', qaData);
+        showMessage(qaData?.success && qaData?.execution?.status === 'passed'
           ? 'Customer private draft passed isolated E2B QA. Founder review remains required.'
           : 'Customer draft QA did not pass. No deployment or delivery occurred.');
       } catch (error) {
