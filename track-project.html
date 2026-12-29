@@ -124,18 +124,14 @@ const trackingParams = new URLSearchParams(
 const trackingWorkflowId = trackingParams.get("workflow_id");
 const trackingToken = trackingParams.get("tracking_token");
 
-// Older chatbot-based tracking fallback
-const workflowId =
-  trackingWorkflowId ||
-  localStorage.getItem("pho_active_workflow_id");
-
-const accessToken =
-  trackingToken ||
-  localStorage.getItem("pho_active_workflow_token");
+// Project tracking requires the dedicated tracking token.
+// A chatbot access token is deliberately not accepted for project tracking.
+const workflowId = trackingWorkflowId;
+const accessToken = trackingToken;
 
 if (!workflowId || !accessToken) {
   showMessage(
-    "Secure tracking link missing. Please contact PHOONEX Technologies to receive your project tracking link."
+    "Secure project tracking link missing or incomplete. Please contact PHOONEX Technologies and request a new tracking link."
   );
   return;
 }
