@@ -350,7 +350,7 @@ const timelineHTML = stages.map((stage, index) => {
         </p>
         <p class="tracker-message">${safe(reviewStatusText)}</p>
         <ul style="list-style:none;padding:0;margin:16px 0;">${filesHTML}</ul>
-        <button type="button" id="pho-download-draft" class="btn btn-primary" style="margin:8px 8px 8px 0;">
+        <button type="button" id="pho-download-draft" class="button button-primary" style="margin:8px 8px 8px 0;">
           Download Project ZIP
         </button>
         <label for="pho-customer-notes" style="display:block;margin-top:16px;">Feedback or change details</label>
@@ -358,8 +358,8 @@ const timelineHTML = stages.map((stage, index) => {
           placeholder="If you request changes, explain what needs to be updated."
           style="width:100%;box-sizing:border-box;margin-top:8px;padding:12px;border-radius:10px;"></textarea>
         <div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:12px;">
-          <button type="button" id="pho-approve-draft" class="btn btn-primary">Approve Draft</button>
-          <button type="button" id="pho-request-changes" class="btn btn-secondary">Request Changes</button>
+          <button type="button" id="pho-approve-draft" class="button button-primary">Approve Draft</button>
+          <button type="button" id="pho-request-changes" class="button button-ghost">Request Changes</button>
         </div>
         <p id="pho-review-feedback" class="tracker-message" role="status" aria-live="polite" style="margin-top:12px;"></p>
         <p class="tracker-message" style="font-size:12px;">
