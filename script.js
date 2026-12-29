@@ -216,7 +216,7 @@
       if (!sb) {
         if (status) {
           status.textContent =
-            'The enquiry service is not configured yet. Please email phoonex.technology@gmail.com.';
+            'The enquiry service is not configured yet. Please email phoonex.technologies@gmail.com.';
         }
         return;
       }
@@ -258,7 +258,7 @@ if (!result?.success) {
 
         if (status) {
           status.textContent =
-            'We could not submit your enquiry. Please email phoonex.technology@gmail.com or contact us on WhatsApp.';
+            'We could not submit your enquiry. Please email phoonex.technologies@gmail.com or contact us on WhatsApp.';
         }
 
       } finally {
