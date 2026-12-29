@@ -298,6 +298,161 @@ const timelineHTML = stages.map((stage, index) => {
       </div>
     `;
 
+    // Load the latest private draft through the token-protected customer review API.
+    const reviewSection = document.createElement("section");
+    reviewSection.className = "tracker-status";
+    reviewSection.style.marginTop = "20px";
+    reviewSection.innerHTML = `
+      <h2>Review Your Project Draft</h2>
+      <p class="tracker-message">Loading your latest project draft...</p>
+    `;
+    panel.appendChild(reviewSection);
+
+    const { data: reviewData, error: reviewLoadError } = await sb.functions.invoke(
+      "phoonex-customer-draft-review",
+      {
+        body: {
+          action: "get_latest_draft",
+          workflow_id: workflowId,
+          tracking_token: accessToken
+        }
+      }
+    );
+
+    if (reviewLoadError) throw reviewLoadError;
+    if (!reviewData?.success) {
+      throw new Error(reviewData?.error || "Customer draft review is unavailable.");
+    }
+
+    if (!reviewData.draft_available) {
+      reviewSection.innerHTML = `
+        <h2>Review Your Project Draft</h2>
+        <p class="tracker-message">${safe(reviewData.message || "A draft is not available yet.")}</p>
+      `;
+    } else {
+      const draft = reviewData.draft;
+      const filesHTML = (draft.files || []).map(file => `
+        <li style="padding:7px 0;border-bottom:1px solid #263b58;">
+          <strong>${safe(file.path)}</strong>
+          <span style="display:block;color:#9eacc2;font-size:12px;">${safe(file.purpose || "Project source file")}</span>
+        </li>
+      `).join("");
+
+      const existingReview = reviewData.review;
+      const reviewStatusText = existingReview
+        ? (existingReview.review_status === "approved" ? "You approved this draft." : "You requested changes to this draft.")
+        : "Please review the files before submitting your decision.";
+
+      reviewSection.innerHTML = `
+        <h2>Review Your Project Draft</h2>
+        <p class="tracker-message">
+          ${safe(draft.project_title || project.title || "Project draft")} · Version ${safe(draft.version)} · ${safe(draft.file_count)} files
+        </p>
+        <p class="tracker-message">${safe(reviewStatusText)}</p>
+        <ul style="list-style:none;padding:0;margin:16px 0;">${filesHTML}</ul>
+        <button type="button" id="pho-download-draft" class="btn btn-primary" style="margin:8px 8px 8px 0;">
+          Download Project ZIP
+        </button>
+        <label for="pho-customer-notes" style="display:block;margin-top:16px;">Feedback or change details</label>
+        <textarea id="pho-customer-notes" maxlength="2000" rows="4"
+          placeholder="If you request changes, explain what needs to be updated."
+          style="width:100%;box-sizing:border-box;margin-top:8px;padding:12px;border-radius:10px;"></textarea>
+        <div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:12px;">
+          <button type="button" id="pho-approve-draft" class="btn btn-primary">Approve Draft</button>
+          <button type="button" id="pho-request-changes" class="btn btn-secondary">Request Changes</button>
+        </div>
+        <p id="pho-review-feedback" class="tracker-message" role="status" aria-live="polite" style="margin-top:12px;"></p>
+        <p class="tracker-message" style="font-size:12px;">
+          Your approval records your draft review. Final delivery still requires PHOONEX admin review.
+        </p>
+      `;
+
+      const feedback = document.getElementById("pho-review-feedback");
+      const notesInput = document.getElementById("pho-customer-notes");
+      const downloadButton = document.getElementById("pho-download-draft");
+      const approveButton = document.getElementById("pho-approve-draft");
+      const changesButton = document.getElementById("pho-request-changes");
+
+      downloadButton.addEventListener("click", async () => {
+        downloadButton.disabled = true;
+        feedback.textContent = "Preparing your secure project ZIP...";
+        try {
+          const response = await fetch(
+            window.PHOONEX_CONFIG.supabaseUrl + "/functions/v1/phoonex-customer-draft-review",
+            {
+              method: "POST",
+              headers: {
+                "Content-Type": "application/json",
+                "apikey": window.PHOONEX_CONFIG.supabasePublishableKey
+              },
+              body: JSON.stringify({
+                action: "download",
+                workflow_id: workflowId,
+                tracking_token: accessToken
+              })
+            }
+          );
+          if (!response.ok) {
+            const errorData = await response.json().catch(() => ({}));
+            throw new Error(errorData.error || "Project ZIP download failed.");
+          }
+          const blob = await response.blob();
+          const objectUrl = URL.createObjectURL(blob);
+          const link = document.createElement("a");
+          link.href = objectUrl;
+          link.download = `${String(draft.project_title || "phoonex-project").replace(/[^a-zA-Z0-9_-]+/g, "-")}-v${draft.version}.zip`;
+          document.body.appendChild(link);
+          link.click();
+          link.remove();
+          URL.revokeObjectURL(objectUrl);
+          feedback.textContent = "Your project ZIP download has started.";
+        } catch (error) {
+          feedback.textContent = error.message || "Could not download the project ZIP.";
+        } finally {
+          downloadButton.disabled = false;
+        }
+      });
+
+      async function submitCustomerReview(reviewStatus) {
+        const customerNotes = notesInput.value.trim();
+        if (reviewStatus === "changes_requested" && !customerNotes) {
+          feedback.textContent = "Please explain the changes you need before submitting.";
+          notesInput.focus();
+          return;
+        }
+        approveButton.disabled = true;
+        changesButton.disabled = true;
+        feedback.textContent = "Submitting your review...";
+        try {
+          const { data, error } = await sb.functions.invoke(
+            "phoonex-customer-draft-review",
+            {
+              body: {
+                action: "submit_review",
+                workflow_id: workflowId,
+                tracking_token: accessToken,
+                review_status: reviewStatus,
+                customer_notes: customerNotes
+              }
+            }
+          );
+          if (error) throw error;
+          if (!data?.success) throw new Error(data?.error || "Your review could not be saved.");
+          feedback.textContent = data.message || "Your review has been submitted.";
+          approveButton.disabled = true;
+          changesButton.disabled = true;
+        } catch (error) {
+          feedback.textContent = error.message || "Your review could not be submitted.";
+          approveButton.disabled = false;
+          changesButton.disabled = false;
+        }
+      }
+
+      approveButton.addEventListener("click", () => submitCustomerReview("approved"));
+      changesButton.addEventListener("click", () => submitCustomerReview("changes_requested"));
+    }
+
+
   } catch (error) {
     console.error("PHOONEX Tracker Error:", error);
     showMessage("We could not load your project status. Please try again later.");
