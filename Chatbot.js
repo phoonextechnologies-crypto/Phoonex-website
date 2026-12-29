@@ -241,7 +241,7 @@ if (recoveryWorkflowId && recoveryToken) {
     if (
       q.includes("contact") || q.includes("email") ||
       q.includes("phone") || q.includes("whatsapp")
-    ) return "Contact PHOONEX: phoonex.technology@gmail.com | WhatsApp: +91 78385 72099";
+    ) return "Contact PHOONEX: phoonex.technologies@gmail.com | WhatsApp: +91 78385 72099";
 
     if (
       q.includes("price") || q.includes("cost") ||
@@ -465,7 +465,7 @@ return {
           leadStep = "confirm";
           isSavingLead = false;
           thinking.textContent =
-            "Sorry, your enquiry could not be submitted. Please try again later or email phoonex.technology@gmail.com.";
+            "Sorry, your enquiry could not be submitted. Please try again later or email phoonex.technologies@gmail.com.";
         }
 
         return;
