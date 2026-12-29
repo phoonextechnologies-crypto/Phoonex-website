@@ -244,8 +244,6 @@ if (!result?.success) {
   throw new Error(result?.error || 'Enquiry submission failed.');
 }
 
-        if (error) throw error;
-
         form.reset();
 
         if (status) {
