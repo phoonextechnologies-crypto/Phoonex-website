@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#07152d">
+<title>PHOONEX Business Pay | Direct UPI</title>
+<style>
+*{box-sizing:border-box}body{margin:0;min-height:100vh;padding:28px 16px;background:radial-gradient(circle at 15% 10%,#123e67 0,#07152d 45%,#050d1c 100%);color:#eef6ff;font-family:Arial,sans-serif;display:grid;place-items:center}
+.card{width:min(100%,520px);padding:28px;border:1px solid #24577c;border-radius:22px;background:rgba(10,31,55,.94);box-shadow:0 22px 70px #0008}.brand{font-size:13px;letter-spacing:3px;color:#43d5f4;font-weight:800}.sub{color:#a9bbd1;line-height:1.6}.field{display:block;margin:18px 0 7px;color:#d8e7f7;font-size:14px;font-weight:700}
+input{width:100%;padding:14px;border-radius:10px;border:1px solid #43627e;background:#f4f8fc;color:#10243a;font-size:16px}.upi{padding:14px;border:1px solid #2b6389;border-radius:12px;background:#0a1a2e;display:flex;justify-content:space-between;align-items:center;gap:10px;overflow-wrap:anywhere}
+button{border:0;border-radius:10px;padding:14px 18px;font-size:15px;font-weight:700;cursor:pointer}.pay{width:100%;margin-top:20px;background:#38c9ed;color:#06223a}.copy{background:#163c5d;color:#eaf7ff;padding:10px 13px}.hint{font-size:12px;color:#9fb2c9;line-height:1.6}.status{min-height:22px;color:#8fe6ff;font-size:13px}
+</style></head><body><main class="card">
+<div class="brand">PHOONEX TECHNOLOGIES</div><h1 style="margin:12px 0 6px;font-size:29px">Business Pay</h1>
+<p class="sub">Open your preferred UPI app and pay the exact amount confirmed in your PHOONEX quotation.</p>
+<div class="upi"><div><div class="hint">OFFICIAL UPI ID</div><strong>8800220615@ptyes</strong></div><button class="copy" id="copy" type="button">Copy</button></div>
+<label class="field" for="amount">Payment amount (INR)</label><input id="amount" type="number" min="1" max="10000000" step="0.01" inputmode="decimal" placeholder="Enter quoted amount">
+<label class="field" for="reference">Project reference</label><input id="reference" type="text" maxlength="80" placeholder="PHOONEX project reference">
+<button class="pay" id="pay" type="button">Continue to UPI App</button><p class="status" id="status" role="status" aria-live="polite"></p>
+<p class="hint">Payment schedule: 50% advance after quotation approval and 50% before final delivery. Use only the amount confirmed by PHOONEX. After paying, share the UPI transaction reference (UTR) with PHOONEX for manual verification.</p>
+<p class="hint">Opening your UPI app or seeing a payment-success screen does not automatically verify payment. PHOONEX will mark payment verified only after checking the transaction in the receiving account.</p>
+</main><script>
+const UPI_ID="8800220615@ptyes";const ref=new URLSearchParams(location.search).get("ref")||"";document.getElementById("reference").value=ref?("PHOONEX-"+ref.slice(0,8).toUpperCase()):"";
+document.getElementById("copy").addEventListener("click",async()=>{const s=document.getElementById("status");try{await navigator.clipboard.writeText(UPI_ID);s.textContent="UPI ID copied."}catch{s.textContent="Copy this UPI ID: "+UPI_ID}});
+document.getElementById("pay").addEventListener("click",()=>{const a=Number(document.getElementById("amount").value),r=document.getElementById("reference").value.trim(),s=document.getElementById("status");if(!Number.isFinite(a)||a<=0||a>10000000){s.textContent="Enter the exact amount from your PHOONEX quotation.";return}const u="upi://pay?"+new URLSearchParams({pa:UPI_ID,pn:"PHOONEX Technologies",am:a.toFixed(2),cu:"INR",tn:r||"PHOONEX Project Payment"});s.textContent="Opening your UPI app. Verify payee and amount before authorising.";location.href=u});
+</script></body></html>
