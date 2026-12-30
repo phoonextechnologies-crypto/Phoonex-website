@@ -842,7 +842,7 @@ async function renderOnHold() {
       sb.from('ai_project_draft_reviews').select('workflow_id, review_status, updated_at').in('workflow_id', workflowIds).order('updated_at', { ascending: false }),
       sb.from('ai_project_drafts').select('workflow_id, version, status, updated_at').in('workflow_id', workflowIds).order('version', { ascending: false }),
       sb.from('phoonex_ai_agent_runs').select('workflow_id, status, created_at').eq('agent_key', 'qa_reviewer').eq('action', 'independent_isolated_qa').in('workflow_id', workflowIds).order('created_at', { ascending: false }),
-      sb.from('phoonex_project_payments').select('workflow_id, milestone, status').in('workflow_id', workflowIds)
+      sb.from('phoonex_project_payments').select('id, workflow_id, milestone, amount_paise, payment_method, provider_reference, status, verified_at, created_at').in('workflow_id', workflowIds)
     ]) : [{ data: [] }, { data: [] }, { data: [] }, { data: [] }];
     for (const result of [reviewResult, draftResult, qaResult, paymentResult]) { if (result.error) throw result.error; }
     const latestReviewByWorkflow = new Map();
@@ -851,6 +851,11 @@ async function renderOnHold() {
     for (const row of draftResult.data || []) if (!latestDraftByWorkflow.has(row.workflow_id)) latestDraftByWorkflow.set(row.workflow_id, row);
     const latestQaByWorkflow = new Map();
     for (const row of qaResult.data || []) if (!latestQaByWorkflow.has(row.workflow_id)) latestQaByWorkflow.set(row.workflow_id, row);
+    const paymentRowsByWorkflow = new Map();
+    for (const row of paymentResult.data || []) {
+      if (!paymentRowsByWorkflow.has(row.workflow_id)) paymentRowsByWorkflow.set(row.workflow_id, []);
+      paymentRowsByWorkflow.get(row.workflow_id).push(row);
+    }
     const verifiedMilestonesByWorkflow = new Map();
     for (const row of paymentResult.data || []) {
       if (row.status !== 'verified') continue;
@@ -896,6 +901,7 @@ async function renderOnHold() {
             const latestDraft = latestDraftByWorkflow.get(item.id);
             const latestQa = latestQaByWorkflow.get(item.id);
             const verifiedPaymentCount = verifiedMilestonesByWorkflow.get(item.id)?.size || 0;
+            const projectPayments = paymentRowsByWorkflow.get(item.id) || [];
             const customerApproved = customerReview?.review_status === 'approved';
             const qaPassed = latestQa?.status === 'passed';
             const finalDeliveryReady = customerApproved && qaPassed && verifiedPaymentCount >= 2;
@@ -944,6 +950,27 @@ async function renderOnHold() {
                   <p><strong>Latest saved draft:</strong> ${latestDraft ? 'V' + Number(latestDraft.version) + ' · ' + esc(latestDraft.status) : 'Not available'}</p>
                   <p><strong>Latest isolated E2B QA:</strong> ${latestQa ? esc(latestQa.status.toUpperCase()) : 'Not run'}</p>
                   <p><strong>Verified payment milestones:</strong> ${verifiedPaymentCount} / 2</p>
+                  <div style="margin-top:10px;padding-top:10px;border-top:1px solid #31506d">
+                    <h5 style="margin:0 0 8px">Payment Records (Manual UPI)</h5>
+                    ${projectPayments.length ? projectPayments.map(payment => `
+                      <div style="padding:8px;margin:7px 0;background:#10243a;border-radius:7px">
+                        <p style="margin:2px 0"><strong>${payment.milestone === 'advance_50' ? '50% Advance' : payment.milestone === 'final_50' ? '50% Final' : esc(payment.milestone)}</strong> · ₹${(Number(payment.amount_paise || 0) / 100).toFixed(2)}</p>
+                        <p style="margin:2px 0">Reference: ${esc(payment.provider_reference || 'Not provided')} · Status: <strong>${esc(String(payment.status || '').replaceAll('_', ' ').toUpperCase())}</strong></p>
+                        ${payment.status !== 'verified' ? `<button type="button" class="secondary" data-payment-verify="${esc(payment.id)}" style="margin-top:6px">Verify Received Payment</button>` : `<span class="muted-small">Verified${payment.verified_at ? ' · ' + esc(new Date(payment.verified_at).toLocaleString()) : ''}</span>`}
+                      </div>
+                    `).join('') : '<p class="muted-small">No payment records yet.</p>'}
+                    <label>Milestone</label>
+                    <select data-payment-milestone style="width:100%;margin:5px 0 9px">
+                      <option value="advance_50">50% Advance</option>
+                      <option value="final_50">50% Final Payment</option>
+                    </select>
+                    <label>Received amount (₹)</label>
+                    <input type="number" data-payment-amount min="0.01" step="0.01" inputmode="decimal" placeholder="Enter amount received" style="width:100%;box-sizing:border-box;margin:5px 0 9px">
+                    <label>UPI UTR / transaction reference</label>
+                    <input type="text" data-payment-reference maxlength="120" placeholder="Enter bank/UPI transaction reference" style="width:100%;box-sizing:border-box;margin:5px 0 9px">
+                    <button type="button" class="secondary" data-payment-save="${esc(item.id)}">Save Payment as Awaiting Verification</button>
+                    <p class="muted-small" style="margin-top:6px">Saving a record does not verify payment. Verify only after confirming the credit in the receiving bank account.</p>
+                  </div>
                   <p style="color:${finalDeliveryReady ? '#86efac' : '#fbbf24'};font-weight:700">${finalDeliveryReady ? 'Founder can review final delivery.' : 'Delivery locked: customer approval, passed latest QA, and both verified payment milestones are required.'}</p>
                 </div>
                  <div style="margin:15px 0">
@@ -1440,6 +1467,103 @@ view.querySelectorAll('[data-ai-test-draft]').forEach(button => {
     }
   });
 });
+
+    // MANUAL UPI PAYMENT RECORDING AND VERIFICATION
+    view.querySelectorAll('[data-payment-save]').forEach(button => {
+      button.addEventListener('click', async () => {
+        const card = button.closest('[data-project-card]');
+        const workflowId = button.dataset.paymentSave;
+        const milestone = card.querySelector('[data-payment-milestone]').value;
+        const amountRupees = Number(card.querySelector('[data-payment-amount]').value);
+        const reference = card.querySelector('[data-payment-reference]').value.trim();
+        const amountPaise = Math.round(amountRupees * 100);
+
+        if (!['advance_50', 'final_50'].includes(milestone)) {
+          showError('Payment milestone invalid hai.');
+          return;
+        }
+        if (!Number.isFinite(amountRupees) || amountRupees <= 0 || !Number.isSafeInteger(amountPaise)) {
+          showError('Valid received amount enter karein.');
+          return;
+        }
+        if (!reference || reference.length > 120) {
+          showError('UPI UTR / transaction reference required hai (max 120 characters).');
+          return;
+        }
+
+        const existing = (paymentRowsByWorkflow.get(workflowId) || []).find(row => row.milestone === milestone);
+        if (existing?.status === 'verified') {
+          showError('Ye milestone pehle hi verified hai. Verified payment record overwrite nahi hoga.');
+          return;
+        }
+        if (!confirm('Payment ko sirf AWAITING VERIFICATION ke roop mein save karein? Is step se payment verified nahi hogi.')) return;
+
+        button.disabled = true;
+        try {
+          const payload = {
+            amount_paise: amountPaise,
+            currency: 'INR',
+            payment_method: 'upi_id',
+            provider: 'manual_upi',
+            provider_reference: reference,
+            status: 'verification_required',
+            verified_by: null,
+            verified_at: null,
+            metadata: { verification_method: 'manual_receiving_bank_check', submitted_from: 'admin_console' },
+            updated_at: new Date().toISOString()
+          };
+          let result;
+          if (existing) {
+            result = await sb.from('phoonex_project_payments')
+              .update(payload)
+              .eq('id', existing.id)
+              .neq('status', 'verified')
+              .select('id')
+              .maybeSingle();
+          } else {
+            result = await sb.from('phoonex_project_payments')
+              .insert({ ...payload, workflow_id: workflowId, milestone })
+              .select('id')
+              .single();
+          }
+          if (result.error) throw result.error;
+          if (!result.data?.id) throw new Error('Payment record save nahi hua. Refresh karke existing milestone check karein.');
+          showMessage('Payment record saved as awaiting verification. Delivery gate abhi locked rahega.');
+          await render();
+        } catch (error) {
+          showError(error.message || 'Payment record save nahi hua.');
+          button.disabled = false;
+        }
+      });
+    });
+
+    view.querySelectorAll('[data-payment-verify]').forEach(button => {
+      button.addEventListener('click', async () => {
+        const paymentId = button.dataset.paymentVerify;
+        if (!confirm('Confirm karein: kya aapne receiving bank/UPI account mein actual credit verify kar liya hai aur UTR match kiya hai? Sirf screenshot ya customer ke claim par verify na karein.')) return;
+
+        button.disabled = true;
+        try {
+          const { data: authData, error: authError } = await sb.auth.getUser();
+          if (authError) throw authError;
+          if (!authData?.user?.id) throw new Error('Admin session unavailable. Please login again.');
+          const now = new Date().toISOString();
+          const { data, error } = await sb.from('phoonex_project_payments')
+            .update({ status: 'verified', verified_by: authData.user.id, verified_at: now, updated_at: now })
+            .eq('id', paymentId)
+            .in('status', ['pending', 'verification_required'])
+            .select('id')
+            .maybeSingle();
+          if (error) throw error;
+          if (!data?.id) throw new Error('Payment verify nahi hua. Ho sakta hai record already update ho chuka ho; refresh karein.');
+          showMessage('Payment manually verified and recorded. Ensure the UTR and bank credit were checked.');
+          await render();
+        } catch (error) {
+          showError(error.message || 'Payment verification failed.');
+          button.disabled = false;
+        }
+      });
+    });
 
     // SAVE PROJECT STAGE
     view.querySelectorAll('[data-stage-save]').forEach(button => {
