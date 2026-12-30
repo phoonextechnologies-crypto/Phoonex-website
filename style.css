@@ -295,3 +295,26 @@
   }
 }
 
+
+
+/* Customer project review: sky-blue Request Changes button */
+.button-sky {
+  background: #87ceeb;
+  border: 1px solid #87ceeb;
+  color: #07152d;
+}
+.button-sky:hover {
+  background: #a5e2f7;
+  border-color: #a5e2f7;
+  color: #07152d;
+  transform: translateY(-2px);
+}
+.button-sky:focus-visible {
+  outline: 2px solid #a5e2f7;
+  outline-offset: 3px;
+}
+.button-sky:disabled {
+  opacity: .6;
+  cursor: wait;
+  transform: none;
+}
