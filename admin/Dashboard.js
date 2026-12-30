@@ -831,6 +831,7 @@ async function renderOnHold() {
       .select('*')
       .eq('admin_approved', true)
       .in('status', pipelineStatuses)
+      .not('requirements', 'cs', '{"pho_internal_test":true}')
       .order('updated_at', { ascending: false });
 
     if (error) throw error;
@@ -841,7 +842,7 @@ async function renderOnHold() {
       sb.from('ai_project_draft_reviews').select('workflow_id, review_status, updated_at').in('workflow_id', workflowIds).order('updated_at', { ascending: false }),
       sb.from('ai_project_drafts').select('workflow_id, version, status, updated_at').in('workflow_id', workflowIds).order('version', { ascending: false }),
       sb.from('phoonex_ai_agent_runs').select('workflow_id, status, created_at').eq('agent_key', 'qa_reviewer').eq('action', 'independent_isolated_qa').in('workflow_id', workflowIds).order('created_at', { ascending: false }),
-      sb.from('phoonex_project_payments').select('workflow_id, status').in('workflow_id', workflowIds)
+      sb.from('phoonex_project_payments').select('workflow_id, milestone, status').in('workflow_id', workflowIds)
     ]) : [{ data: [] }, { data: [] }, { data: [] }, { data: [] }];
     for (const result of [reviewResult, draftResult, qaResult, paymentResult]) { if (result.error) throw result.error; }
     const latestReviewByWorkflow = new Map();
@@ -850,8 +851,12 @@ async function renderOnHold() {
     for (const row of draftResult.data || []) if (!latestDraftByWorkflow.has(row.workflow_id)) latestDraftByWorkflow.set(row.workflow_id, row);
     const latestQaByWorkflow = new Map();
     for (const row of qaResult.data || []) if (!latestQaByWorkflow.has(row.workflow_id)) latestQaByWorkflow.set(row.workflow_id, row);
-    const verifiedPaymentsByWorkflow = new Map();
-    for (const row of paymentResult.data || []) if (row.status === 'verified') verifiedPaymentsByWorkflow.set(row.workflow_id, (verifiedPaymentsByWorkflow.get(row.workflow_id) || 0) + 1);
+    const verifiedMilestonesByWorkflow = new Map();
+    for (const row of paymentResult.data || []) {
+      if (row.status !== 'verified') continue;
+      if (!verifiedMilestonesByWorkflow.has(row.workflow_id)) verifiedMilestonesByWorkflow.set(row.workflow_id, new Set());
+      verifiedMilestonesByWorkflow.get(row.workflow_id).add(row.milestone);
+    }
 
     view.innerHTML = `
       <div class="content-panel">
@@ -890,7 +895,7 @@ async function renderOnHold() {
             const customerReview = latestReviewByWorkflow.get(item.id);
             const latestDraft = latestDraftByWorkflow.get(item.id);
             const latestQa = latestQaByWorkflow.get(item.id);
-            const verifiedPaymentCount = verifiedPaymentsByWorkflow.get(item.id) || 0;
+            const verifiedPaymentCount = verifiedMilestonesByWorkflow.get(item.id)?.size || 0;
             const customerApproved = customerReview?.review_status === 'approved';
             const qaPassed = latestQa?.status === 'passed';
             const finalDeliveryReady = customerApproved && qaPassed && verifiedPaymentCount >= 2;
@@ -1450,7 +1455,7 @@ view.querySelectorAll('[data-ai-test-draft]').forEach(button => {
           const workflowId = button.dataset.stageSave;
           const customerReview = latestReviewByWorkflow.get(workflowId);
           const latestQa = latestQaByWorkflow.get(workflowId);
-          const verifiedPaymentCount = verifiedPaymentsByWorkflow.get(workflowId) || 0;
+          const verifiedPaymentCount = verifiedMilestonesByWorkflow.get(workflowId)?.size || 0;
           if (customerReview?.review_status !== 'approved') { showError('Delivery blocked: customer must approve the latest draft first.'); return; }
           if (latestQa?.status !== 'passed') { showError('Delivery blocked: latest isolated E2B QA must pass first.'); return; }
           if (verifiedPaymentCount < 2) { showError('Delivery blocked: verify both 50% payment milestones before final delivery.'); return; }
