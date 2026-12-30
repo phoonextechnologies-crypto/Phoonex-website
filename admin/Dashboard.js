@@ -9,6 +9,7 @@ const view = document.getElementById('view');
     'overview',
     'enquiries',
     'reviews',
+    'customer-draft-reviews',
     'pipeline',
     'onhold',
     'services',
@@ -59,6 +60,7 @@ const view = document.getElementById('view');
       overview: 'Overview',
       enquiries: 'Enquiries',
       reviews: 'Project Reviews',
+      'customer-draft-reviews': 'Customer Draft Reviews',
       pipeline: 'Project Pipeline',
       onhold: 'On Hold Projects',
       services: 'Services',
@@ -728,6 +730,96 @@ async function renderOnHold() {
 
   
 
+
+  // =====================================
+  // CUSTOMER DRAFT REVIEWS (ADMIN READ-ONLY)
+  // =====================================
+
+  async function renderCustomerDraftReviews() {
+    const { data: reviews, error: reviewError } = await sb
+      .from('ai_project_draft_reviews')
+      .select('id, draft_id, workflow_id, review_status, customer_notes, created_at, updated_at')
+      .order('updated_at', { ascending: false })
+      .limit(100);
+
+    if (reviewError) throw reviewError;
+
+    const rows = reviews || [];
+    const workflowIds = [...new Set(rows.map(row => row.workflow_id).filter(Boolean))];
+    const draftIds = [...new Set(rows.map(row => row.draft_id).filter(Boolean))];
+
+    let workflows = [];
+    let drafts = [];
+
+    if (workflowIds.length) {
+      const result = await sb
+        .from('agent_workflows')
+        .select('id, project_title, customer_name, customer_email, service_type, status, admin_approved, progress_percentage')
+        .in('id', workflowIds);
+      if (result.error) throw result.error;
+      workflows = result.data || [];
+    }
+
+    if (draftIds.length) {
+      const result = await sb
+        .from('ai_project_drafts')
+        .select('id, project_title, version, file_count, status, created_at')
+        .in('id', draftIds);
+      if (result.error) throw result.error;
+      drafts = result.data || [];
+    }
+
+    const workflowMap = new Map(workflows.map(item => [item.id, item]));
+    const draftMap = new Map(drafts.map(item => [item.id, item]));
+
+    view.innerHTML = `
+      <div class="content-panel">
+        <h2>Customer Draft Reviews</h2>
+        <p class="muted-small">Customer ke draft approvals aur change requests. Is section mein records read-only hain; final decision Project Pipeline mein Founder/Admin controls se karein.</p>
+        <p><strong>Total customer reviews: ${rows.length}</strong></p>
+        <button class="secondary" id="refresh-customer-draft-reviews">Refresh Reviews</button>
+        <div style="margin-top:20px">
+          ${rows.map(review => {
+            const workflow = workflowMap.get(review.workflow_id) || {};
+            const draft = draftMap.get(review.draft_id) || {};
+            const approved = review.review_status === 'approved';
+            return `
+              <article class="content-panel" style="margin-bottom:18px;border:1px solid #24415e">
+                <h3>${esc(workflow.project_title || draft.project_title || 'Project')}</h3>
+                <p><strong>Customer:</strong> ${esc(workflow.customer_name || 'Not available')}</p>
+                <p><strong>Email:</strong> ${esc(workflow.customer_email || 'Not available')}</p>
+                <p><strong>Service:</strong> ${esc(workflow.service_type || 'Not available')}</p>
+                <p><strong>Customer decision:</strong>
+                  <span style="color:${approved ? '#86efac' : '#fbbf24'};font-weight:700">
+                    ${esc((review.review_status || 'unknown').replaceAll('_', ' ').toUpperCase())}
+                  </span>
+                </p>
+                <p><strong>Draft:</strong> V${esc(draft.version ?? '—')} · ${esc(draft.file_count ?? '—')} files</p>
+                <p><strong>Workflow status:</strong> ${esc(workflow.status || 'Not available')}</p>
+                <p><strong>Admin approved:</strong> ${workflow.admin_approved ? 'Yes' : 'No'}</p>
+                <p><strong>Customer feedback:</strong></p>
+                <div style="white-space:pre-wrap;overflow-wrap:anywhere;padding:12px;background:#0b1b30;border-radius:8px">${esc(review.customer_notes || 'No additional feedback.')}</div>
+                <p class="muted-small">Submitted: ${esc(review.created_at ? new Date(review.created_at).toLocaleString() : 'Not available')} · Updated: ${esc(review.updated_at ? new Date(review.updated_at).toLocaleString() : 'Not available')}</p>
+                <button class="primary" type="button" data-open-review-pipeline="${esc(review.workflow_id)}">Open in Project Pipeline</button>
+              </article>
+            `;
+          }).join('') || '<div class="content-panel"><h3>No Customer Draft Reviews Yet</h3><p class="muted-small">Customer approvals aur change requests yahan appear honge.</p></div>'}
+        </div>
+      </div>
+    `;
+
+    document.getElementById('refresh-customer-draft-reviews')
+      .addEventListener('click', render);
+
+    view.querySelectorAll('[data-open-review-pipeline]').forEach(button => {
+      button.addEventListener('click', () => {
+        current = 'pipeline';
+        localStorage.setItem('phoonex_admin_view', current);
+        updateNavigation();
+        render();
+      });
+    });
+  }
 
   // =====================================
   // PROJECT BUILDING PIPELINE
@@ -2193,6 +2285,9 @@ view.querySelectorAll('[data-download-draft]').forEach(button => {
 
       } else if (current === 'reviews') {
         await renderReviews();
+
+      } else if (current === 'customer-draft-reviews') {
+        await renderCustomerDraftReviews();
 
       } else if (current === 'pipeline') {
         await renderPipeline();
