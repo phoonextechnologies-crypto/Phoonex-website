@@ -365,6 +365,12 @@ const timelineHTML = stages.map((stage, index) => {
         <p class="tracker-message" style="font-size:12px;">
           Your approval records your draft review. Final delivery still requires PHOONEX admin review.
         </p>
+        <div style="margin-top:18px;padding:16px;border:1px solid #1c7895;border-radius:12px;background:#0b2038;">
+          <strong style="display:block;color:#5ddcf4;margin-bottom:6px;">PHOONEX BUSINESS PAY</strong>
+          <span style="display:block;color:#b8c7da;font-size:13px;margin-bottom:10px;">Direct UPI payments · 50% advance / 50% before final delivery</span>
+          <a class="button button-primary" href="payment.html?ref=${encodeURIComponent(workflowId)}">Open UPI Payment Page</a>
+          <p style="font-size:12px;color:#9eacc2;margin:10px 0 0;">Pay only the amount confirmed in your PHOONEX quote. Payment is manually verified; do not treat the UPI app success screen as delivery confirmation.</p>
+        </div>
       `;
 
       const feedback = document.getElementById("pho-review-feedback");
