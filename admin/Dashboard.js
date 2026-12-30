@@ -836,6 +836,22 @@ async function renderOnHold() {
     if (error) throw error;
 
     const projects = data || [];
+    const workflowIds = projects.map(project => project.id);
+    const [reviewResult, draftResult, qaResult, paymentResult] = workflowIds.length ? await Promise.all([
+      sb.from('ai_project_draft_reviews').select('workflow_id, review_status, updated_at').in('workflow_id', workflowIds).order('updated_at', { ascending: false }),
+      sb.from('ai_project_drafts').select('workflow_id, version, status, updated_at').in('workflow_id', workflowIds).order('version', { ascending: false }),
+      sb.from('phoonex_ai_agent_runs').select('workflow_id, status, created_at').eq('agent_key', 'qa_reviewer').eq('action', 'independent_isolated_qa').in('workflow_id', workflowIds).order('created_at', { ascending: false }),
+      sb.from('phoonex_project_payments').select('workflow_id, status').in('workflow_id', workflowIds)
+    ]) : [{ data: [] }, { data: [] }, { data: [] }, { data: [] }];
+    for (const result of [reviewResult, draftResult, qaResult, paymentResult]) { if (result.error) throw result.error; }
+    const latestReviewByWorkflow = new Map();
+    for (const row of reviewResult.data || []) if (!latestReviewByWorkflow.has(row.workflow_id)) latestReviewByWorkflow.set(row.workflow_id, row);
+    const latestDraftByWorkflow = new Map();
+    for (const row of draftResult.data || []) if (!latestDraftByWorkflow.has(row.workflow_id)) latestDraftByWorkflow.set(row.workflow_id, row);
+    const latestQaByWorkflow = new Map();
+    for (const row of qaResult.data || []) if (!latestQaByWorkflow.has(row.workflow_id)) latestQaByWorkflow.set(row.workflow_id, row);
+    const verifiedPaymentsByWorkflow = new Map();
+    for (const row of paymentResult.data || []) if (row.status === 'verified') verifiedPaymentsByWorkflow.set(row.workflow_id, (verifiedPaymentsByWorkflow.get(row.workflow_id) || 0) + 1);
 
     view.innerHTML = `
       <div class="content-panel">
@@ -871,8 +887,14 @@ async function renderOnHold() {
 
         <div style="margin-top:20px">
           ${projects.map(item => {
-            const progress = Math.max(
-              0,
+            const customerReview = latestReviewByWorkflow.get(item.id);
+            const latestDraft = latestDraftByWorkflow.get(item.id);
+            const latestQa = latestQaByWorkflow.get(item.id);
+            const verifiedPaymentCount = verifiedPaymentsByWorkflow.get(item.id) || 0;
+            const customerApproved = customerReview?.review_status === 'approved';
+            const qaPassed = latestQa?.status === 'passed';
+            const finalDeliveryReady = customerApproved && qaPassed && verifiedPaymentCount >= 2;
+            const progress = Math.max(              0,
               Math.min(100, Number(item.progress_percentage) || 0)
             );
 
@@ -911,6 +933,14 @@ async function renderOnHold() {
                 <p><strong>Current Status:</strong>
                   ${esc(item.status || 'Not available')}
                 </p>
+                <div style="margin:14px 0;padding:14px;border:1px solid #31506d;border-radius:10px;background:#0b1d33">
+                  <h4 style="margin:0 0 10px">Founder Final Review</h4>
+                  <p><strong>Customer draft decision:</strong> ${customerReview ? esc(customerReview.review_status.replaceAll('_', ' ').toUpperCase()) : 'Not submitted'}</p>
+                  <p><strong>Latest saved draft:</strong> ${latestDraft ? 'V' + Number(latestDraft.version) + ' · ' + esc(latestDraft.status) : 'Not available'}</p>
+                  <p><strong>Latest isolated E2B QA:</strong> ${latestQa ? esc(latestQa.status.toUpperCase()) : 'Not run'}</p>
+                  <p><strong>Verified payment milestones:</strong> ${verifiedPaymentCount} / 2</p>
+                  <p style="color:${finalDeliveryReady ? '#86efac' : '#fbbf24'};font-weight:700">${finalDeliveryReady ? 'Founder can review final delivery.' : 'Delivery locked: customer approval, passed latest QA, and both verified payment milestones are required.'}</p>
+                </div>
                  <div style="margin:15px 0">
                   <button
                     class="secondary"
@@ -1416,9 +1446,17 @@ view.querySelectorAll('[data-ai-test-draft]').forEach(button => {
           showError('Invalid project stage.');
           return;
         }
-
-        button.disabled = true;
-        showMessage('Updating project stage...');
+        if (status === 'delivered') {
+          const workflowId = button.dataset.stageSave;
+          const customerReview = latestReviewByWorkflow.get(workflowId);
+          const latestQa = latestQaByWorkflow.get(workflowId);
+          const verifiedPaymentCount = verifiedPaymentsByWorkflow.get(workflowId) || 0;
+          if (customerReview?.review_status !== 'approved') { showError('Delivery blocked: customer must approve the latest draft first.'); return; }
+          if (latestQa?.status !== 'passed') { showError('Delivery blocked: latest isolated E2B QA must pass first.'); return; }
+          if (verifiedPaymentCount < 2) { showError('Delivery blocked: verify both 50% payment milestones before final delivery.'); return; }
+          if (!confirm('Customer approval, latest QA pass aur dono payment milestones verified hain. Kya project ko DELIVERED mark karna hai?')) return;
+        }
+        button.disabled = true;        showMessage('Updating project stage...');
 
         try {
           const { data, error } = await sb
