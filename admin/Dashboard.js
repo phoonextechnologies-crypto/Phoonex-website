@@ -2436,6 +2436,7 @@ view.querySelectorAll('[data-download-draft]').forEach(button => {
         view.innerHTML = `
           <div class="content-panel">
             <h2>Customer enquiries</h2>
+            <p class="muted-small">Genuine leads ko new/contacted/completed rakhein. Test ya spam submissions ko alag mark karein; record delete nahi hoga.</p>
 
             <div class="table-wrap">
               <table class="data-table">
@@ -2469,13 +2470,14 @@ view.querySelectorAll('[data-download-draft]').forEach(button => {
                         ${esc(item.message)}
                       </td>
 
-                      <td>${esc(item.status)}</td>
+                      <td>${item.status === 'test_spam' ? '<span style="color:#87CEEB;font-weight:700">Test / Spam</span>' : esc(item.status)}</td>
 
                       <td>
                         <select data-status="${esc(item.id)}">
                           <option value="new" ${item.status === 'new' ? 'selected' : ''}>new</option>
                           <option value="contacted" ${item.status === 'contacted' ? 'selected' : ''}>contacted</option>
                           <option value="completed" ${item.status === 'completed' ? 'selected' : ''}>completed</option>
+                          <option value="test_spam" ${item.status === 'test_spam' ? 'selected' : ''}>Test / Spam</option>
                         </select>
 
                         <button
