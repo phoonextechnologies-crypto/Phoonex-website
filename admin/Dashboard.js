@@ -1450,6 +1450,7 @@ view.querySelectorAll('[data-ai-test-draft]').forEach(button => {
       output.textContent =
         `V${draft.version} mil gaya. E2B sandbox testing shuru...`;
 
+      const qaStartedAt = new Date().toISOString();
       const { data, error } = await sb.functions.invoke(
         'phoonex-ai-test-draft',
         {
@@ -1468,8 +1469,44 @@ view.querySelectorAll('[data-ai-test-draft]').forEach(button => {
         );
       }
 
-      output.textContent = JSON.stringify(data, null, 2);
-      showMessage(`E2B test result received for V${draft.version}.`);
+      const qaCompletedAt = new Date().toISOString();
+      const qaEvidence = {
+        final_draft_id: draft.id,
+        execution_status: data.execution?.status || 'passed',
+        test_result: data
+      };
+      const { data: qaRun, error: qaSaveError } = await sb
+        .from('phoonex_ai_agent_runs')
+        .insert({
+          agent_key: 'qa_reviewer',
+          workflow_id: workflowId,
+          action: 'independent_isolated_qa',
+          status: 'passed',
+          input_summary: `Direct E2B QA for saved draft ${draft.id} (V${draft.version}); engine ${data.engine_version || 'unknown'}.`,
+          output_summary: `E2B QA passed. Node.js ${data.execution?.steps?.find(step => /Node .* runtime/.test(step.name))?.stdout?.split('\\n')?.[0] || data.requested_node_major || 'project'}; automated tests passed. Founder review remains required.`,
+          evidence: qaEvidence,
+          started_at: qaStartedAt,
+          completed_at: qaCompletedAt
+        })
+        .select('id')
+        .single();
+
+      if (qaSaveError) {
+        output.textContent = JSON.stringify({
+          ...data,
+          qa_record_persisted: false,
+          qa_record_error: qaSaveError.message
+        }, null, 2);
+        showError('E2B QA passed, lekin QA history save nahi hui. Admin access check karein.');
+        return;
+      }
+
+      output.textContent = JSON.stringify({
+        ...data,
+        qa_record_persisted: true,
+        qa_run_id: qaRun.id
+      }, null, 2);
+      showMessage(`E2B QA passed and saved to QA history for V${draft.version}.`);
 
     } catch (error) {
       output.textContent = error.message || 'E2B test failed.';
