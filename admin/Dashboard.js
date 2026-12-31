@@ -1979,6 +1979,7 @@ view.querySelectorAll('[data-download-draft]').forEach(button => {
           <button class="secondary" id="pho-agent-prepare">AI-Prepare New Enquiries</button>
           <button class="secondary" id="pho-security-scan">Run Security Draft Scan</button>
           <button class="secondary" id="pho-marketing-audit">Run Marketing SEO Audit</button>
+          <button class="secondary" id="pho-ads-revenue-audit">Run Ads & Revenue Readiness Audit</button>
           <button class="primary" id="pho-agent-build">Build Next Founder-Approved Project</button>
           <button class="secondary" id="pho-agent-internal-test">Run Internal AI Agent Test</button>
           <button class="secondary" id="pho-agent-retest-saved">Retest Latest Founder-Approved Draft</button>
@@ -2083,6 +2084,27 @@ view.querySelectorAll('[data-download-draft]').forEach(button => {
         await render();
       } catch (error) {
         showError(error.message || 'Marketing audit failed.');
+      } finally { button.disabled = false; }
+    });
+
+    document.getElementById('pho-ads-revenue-audit').addEventListener('click', async event => {
+      const button = event.currentTarget;
+      if (!confirm('Ads & Revenue Agent PHOONEX website ki AdSense readiness, privacy disclosure, crawler files aur safe placement plan check karega. Koi ad code, analytics tag, cookie, campaign ya spending enable nahi hogi. Continue?')) return;
+      button.disabled = true;
+      showMessage('Ads & Revenue Agent website readiness scan kar raha hai...');
+      try {
+        const { data, error } = await sb.functions.invoke('phoonex-ads-revenue-agent', { body: { action: 'readiness_audit' } });
+        if (error) {
+          let detail = error.message || 'Ads readiness audit failed';
+          try { if (error.context?.json) detail += '\\n' + JSON.stringify(await error.context.json(), null, 2); } catch (_) {}
+          throw new Error(detail);
+        }
+        if (!data?.success) throw new Error(data?.error || 'Ads readiness audit failed');
+        showResult('Ads & Revenue Readiness Audit', data);
+        showMessage('Readiness audit history mein save ho gaya. Ads aur paid campaigns disabled hain; revenue reporting account connection ke baad hi available hogi.');
+        await render();
+      } catch (error) {
+        showError(error.message || 'Ads readiness audit failed.');
       } finally { button.disabled = false; }
     });
 
