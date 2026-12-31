@@ -839,9 +839,9 @@ async function renderOnHold() {
     const projects = data || [];
     const workflowIds = projects.map(project => project.id);
     const [reviewResult, draftResult, qaResult, paymentResult] = workflowIds.length ? await Promise.all([
-      sb.from('ai_project_draft_reviews').select('workflow_id, review_status, updated_at').in('workflow_id', workflowIds).order('updated_at', { ascending: false }),
-      sb.from('ai_project_drafts').select('workflow_id, version, status, updated_at').in('workflow_id', workflowIds).order('version', { ascending: false }),
-      sb.from('phoonex_ai_agent_runs').select('workflow_id, status, created_at').eq('agent_key', 'qa_reviewer').eq('action', 'independent_isolated_qa').in('workflow_id', workflowIds).order('created_at', { ascending: false }),
+      sb.from('ai_project_draft_reviews').select('workflow_id, draft_id, review_status, updated_at').in('workflow_id', workflowIds).order('updated_at', { ascending: false }),
+      sb.from('ai_project_drafts').select('id, workflow_id, version, status, updated_at').in('workflow_id', workflowIds).order('version', { ascending: false }),
+      sb.from('phoonex_ai_agent_runs').select('workflow_id, status, evidence, created_at').eq('agent_key', 'qa_reviewer').eq('action', 'independent_isolated_qa').in('workflow_id', workflowIds).order('created_at', { ascending: false }),
       sb.from('phoonex_project_payments').select('id, workflow_id, milestone, amount_paise, payment_method, provider_reference, status, verified_at, created_at').in('workflow_id', workflowIds)
     ]) : [{ data: [] }, { data: [] }, { data: [] }, { data: [] }];
     for (const result of [reviewResult, draftResult, qaResult, paymentResult]) { if (result.error) throw result.error; }
@@ -902,8 +902,20 @@ async function renderOnHold() {
             const latestQa = latestQaByWorkflow.get(item.id);
             const verifiedPaymentCount = verifiedMilestonesByWorkflow.get(item.id)?.size || 0;
             const projectPayments = paymentRowsByWorkflow.get(item.id) || [];
-            const customerApproved = customerReview?.review_status === 'approved';
-            const qaPassed = latestQa?.status === 'passed';
+            const reviewMatchesLatestDraft = Boolean(latestDraft?.id && customerReview?.draft_id === latestDraft.id);
+            const qaMatchesLatestDraft = Boolean(latestDraft?.id && latestQa?.evidence?.final_draft_id === latestDraft.id);
+            const customerApproved = customerReview?.review_status === 'approved' && reviewMatchesLatestDraft;
+            const qaPassed = latestQa?.status === 'passed' && qaMatchesLatestDraft;
+            const customerReviewLabel = !customerReview
+              ? 'Not submitted'
+              : customerReview.review_status === 'approved' && !reviewMatchesLatestDraft
+                ? 'APPROVED · STALE DRAFT — new draft needs customer approval'
+                : customerReview.review_status.replaceAll('_', ' ').toUpperCase();
+            const qaLabel = !latestQa
+              ? 'Not run'
+              : latestQa.status === 'passed' && !qaMatchesLatestDraft
+                ? 'STALE — latest draft needs a fresh QA run'
+                : latestQa.status.toUpperCase();
             const finalDeliveryReady = customerApproved && qaPassed && verifiedPaymentCount >= 2;
             const progress = Math.max(              0,
               Math.min(100, Number(item.progress_percentage) || 0)
@@ -946,9 +958,9 @@ async function renderOnHold() {
                 </p>
                 <div style="margin:14px 0;padding:14px;border:1px solid #31506d;border-radius:10px;background:#0b1d33">
                   <h4 style="margin:0 0 10px">Founder Final Review</h4>
-                  <p><strong>Customer draft decision:</strong> ${customerReview ? esc(customerReview.review_status.replaceAll('_', ' ').toUpperCase()) : 'Not submitted'}</p>
+                  <p><strong>Customer draft decision:</strong> ${esc(customerReviewLabel)}</p>
                   <p><strong>Latest saved draft:</strong> ${latestDraft ? 'V' + Number(latestDraft.version) + ' · ' + esc(latestDraft.status) : 'Not available'}</p>
-                  <p><strong>Latest isolated E2B QA:</strong> ${latestQa ? esc(latestQa.status.toUpperCase()) : 'Not run'}</p>
+                  <p><strong>Latest isolated E2B QA:</strong> ${esc(qaLabel)}</p>
                   <p><strong>Verified payment milestones:</strong> ${verifiedPaymentCount} / 2</p>
                   <div style="margin-top:10px;padding-top:10px;border-top:1px solid #31506d">
                     <h5 style="margin:0 0 8px">Payment Records (Manual UPI)</h5>
