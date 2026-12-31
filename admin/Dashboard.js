@@ -1978,6 +1978,7 @@ view.querySelectorAll('[data-download-draft]').forEach(button => {
           <button class="secondary" id="pho-agent-scan">Scan Enquiries & Workflows</button>
           <button class="secondary" id="pho-agent-prepare">AI-Prepare New Enquiries</button>
           <button class="secondary" id="pho-security-scan">Run Security Draft Scan</button>
+          <button class="secondary" id="pho-marketing-audit">Run Marketing SEO Audit</button>
           <button class="primary" id="pho-agent-build">Build Next Founder-Approved Project</button>
           <button class="secondary" id="pho-agent-internal-test">Run Internal AI Agent Test</button>
           <button class="secondary" id="pho-agent-retest-saved">Retest Latest Founder-Approved Draft</button>
@@ -2062,6 +2063,27 @@ view.querySelectorAll('[data-download-draft]').forEach(button => {
         showMessage((data.summary?.workflows_created||0)+' internal enquiry workflows prepared. Founder review remains required.');
       }catch(error){showError(error.message||'Enquiry preparation failed.');}
       finally{button.disabled=false;}
+    });
+
+    document.getElementById('pho-marketing-audit').addEventListener('click', async event => {
+      const button = event.currentTarget;
+      if (!confirm('PHOONEX public website ka SEO audit aur 30-day content plan generate hoga. Koi page, metadata, social post ya advertisement publish/change nahi hoga. Continue?')) return;
+      button.disabled = true;
+      showMessage('Marketing Agent public website analyse kar raha hai...');
+      try {
+        const { data, error } = await sb.functions.invoke('phoonex-marketing-agent', { body: { action: 'site_audit' } });
+        if (error) {
+          let detail = error.message || 'Marketing audit failed';
+          try { if (error.context?.json) detail += '\\n' + JSON.stringify(await error.context.json(), null, 2); } catch (_) {}
+          throw new Error(detail);
+        }
+        if (!data?.success) throw new Error(data?.error || 'Marketing audit failed');
+        showResult('Marketing & Organic Growth Audit', data);
+        showMessage('SEO audit aur content plan history mein save ho gaya. Publishing Founder approval ke bina nahi hogi.');
+        await render();
+      } catch (error) {
+        showError(error.message || 'Marketing audit failed.');
+      } finally { button.disabled = false; }
     });
 
     document.getElementById('pho-security-scan').addEventListener('click', async event => {
