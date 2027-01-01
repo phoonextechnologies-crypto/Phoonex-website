@@ -1,0 +1,158 @@
+require('dotenv').config();
+const express = require('express');
+const cors = require('cors');
+const { createClient } = require('@supabase/supabase-js');
+const { leadSchema, leadUpdateSchema } = require('./leadSchema');
+
+function createApp({ authClient, db }) {
+  if (!authClient || !db) throw new Error('Auth and database clients are required');
+  const app = express();
+  const allowedOrigins = (process.env.ALLOWED_ORIGINS || 'http://localhost:3000')
+    .split(',').map(value => value.trim()).filter(Boolean);
+
+  app.use(cors({
+    origin(origin, callback) {
+      if (!origin || allowedOrigins.includes(origin)) return callback(null, true);
+      return callback(new Error('Origin is not allowed'));
+    },
+    credentials: true
+  }));
+  app.use(express.json({ limit: '32kb' }));
+
+  async function authMiddleware(req, res, next) {
+    const header = req.headers.authorization || '';
+    const match = /^Bearer\s+(.+)$/i.exec(header);
+    if (!match) return res.status(401).json({ error: 'A valid bearer token is required' });
+
+    try {
+      // Supabase Auth validates the access token; do not trust a locally configured JWT secret.
+      const { data, error } = await authClient.auth.getUser(match[1]);
+      if (error || !data || !data.user) return res.status(401).json({ error: 'Invalid or expired session' });
+
+      const { data: profile, error: profileError } = await db
+        .from('profiles').select('id,email,role').eq('id', data.user.id).single();
+      if (profileError || !profile || !['admin', 'manager', 'sales_agent'].includes(profile.role)) {
+        return res.status(403).json({ error: 'An authorized staff profile is required' });
+      }
+      req.user = profile;
+      return next();
+    } catch (error) {
+      console.error('Authentication lookup failed:', error.message);
+      return res.status(503).json({ error: 'Authentication service temporarily unavailable' });
+    }
+  }
+
+  const requireRole = roles => (req, res, next) => {
+    if (!req.user || !roles.includes(req.user.role)) {
+      return res.status(403).json({ error: 'Insufficient permissions' });
+    }
+    return next();
+  };
+
+  async function validateAssignee(agentId) {
+    if (agentId === null || agentId === undefined) return true;
+    const { data, error } = await db.from('profiles').select('id,role').eq('id', agentId).single();
+    return !error && data && data.role === 'sales_agent';
+  }
+
+  app.get('/api/health', (_req, res) => res.json({ status: 'ok' }));
+
+  app.get('/api/leads', authMiddleware, async (req, res) => {
+    try {
+      let query = db.from('leads').select('*');
+      if (req.user.role === 'sales_agent') query = query.eq('assigned_agent', req.user.id);
+      const { data, error } = await query;
+      if (error) return res.status(500).json({ error: 'Unable to load leads' });
+      return res.json(data || []);
+    } catch (error) {
+      console.error('Lead list failed:', error.message);
+      return res.status(500).json({ error: 'Unable to load leads' });
+    }
+  });
+
+  app.post('/api/leads', authMiddleware, requireRole(['admin', 'manager', 'sales_agent']), async (req, res) => {
+    const { error, value } = leadSchema.validate(req.body, { abortEarly: false });
+    if (error) return res.status(400).json({ error: 'Invalid lead data', details: error.details.map(item => item.message) });
+
+    if (req.user.role === 'sales_agent') {
+      value.assigned_agent = req.user.id;
+    } else if (value.assigned_agent && !(await validateAssignee(value.assigned_agent))) {
+      return res.status(400).json({ error: 'assigned_agent must reference an existing sales agent' });
+    }
+
+    try {
+      const { data, error: dbError } = await db.from('leads').insert([value]).select().single();
+      if (dbError) return res.status(500).json({ error: 'Unable to create lead' });
+      return res.status(201).json(data);
+    } catch (error) {
+      console.error('Lead creation failed:', error.message);
+      return res.status(500).json({ error: 'Unable to create lead' });
+    }
+  });
+
+  app.get('/api/leads/:id', authMiddleware, async (req, res) => {
+    try {
+      const { data, error } = await db.from('leads').select('*').eq('id', req.params.id).single();
+      if (error || !data) return res.status(404).json({ error: 'Lead not found' });
+      if (req.user.role === 'sales_agent' && data.assigned_agent !== req.user.id) {
+        return res.status(403).json({ error: 'Access denied' });
+      }
+      return res.json(data);
+    } catch (error) {
+      console.error('Lead lookup failed:', error.message);
+      return res.status(500).json({ error: 'Unable to load lead' });
+    }
+  });
+
+  app.put('/api/leads/:id', authMiddleware, requireRole(['admin', 'manager', 'sales_agent']), async (req, res) => {
+    const { error, value } = leadUpdateSchema.validate(req.body, { abortEarly: false });
+    if (error) return res.status(400).json({ error: 'Invalid lead update', details: error.details.map(item => item.message) });
+
+    // Sales agents may edit lead details, but cannot transfer ownership.
+    if (req.user.role === 'sales_agent' && Object.prototype.hasOwnProperty.call(value, 'assigned_agent')) {
+      return res.status(403).json({ error: 'Sales agents cannot change lead ownership' });
+    }
+
+    try {
+      const { data: existing, error: fetchError } = await db.from('leads')
+        .select('id,assigned_agent').eq('id', req.params.id).single();
+      if (fetchError || !existing) return res.status(404).json({ error: 'Lead not found' });
+      if (req.user.role === 'sales_agent' && existing.assigned_agent !== req.user.id) {
+        return res.status(403).json({ error: 'Cannot modify a lead assigned to another agent' });
+      }
+      if (Object.prototype.hasOwnProperty.call(value, 'assigned_agent') &&
+          value.assigned_agent !== null && !(await validateAssignee(value.assigned_agent))) {
+        return res.status(400).json({ error: 'assigned_agent must reference an existing sales agent' });
+      }
+      const { data, error: updateError } = await db.from('leads').update(value)
+        .eq('id', req.params.id).select().single();
+      if (updateError) return res.status(500).json({ error: 'Unable to update lead' });
+      return res.json(data);
+    } catch (error) {
+      console.error('Lead update failed:', error.message);
+      return res.status(500).json({ error: 'Unable to update lead' });
+    }
+  });
+
+  return app;
+}
+
+function createProductionApp() {
+  const url = process.env.SUPABASE_URL;
+  const anonKey = process.env.SUPABASE_ANON_KEY;
+  const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  if (!url || !anonKey || !serviceKey) {
+    throw new Error('SUPABASE_URL, SUPABASE_ANON_KEY and SUPABASE_SERVICE_ROLE_KEY are required');
+  }
+  const authClient = createClient(url, anonKey, { auth: { persistSession: false, autoRefreshToken: false } });
+  const db = createClient(url, serviceKey, { auth: { persistSession: false, autoRefreshToken: false } });
+  return createApp({ authClient, db });
+}
+
+if (require.main === module) {
+  const app = createProductionApp();
+  const port = Number(process.env.PORT || 3000);
+  app.listen(port, () => console.log(`Server listening on port ${port}`));
+}
+
+module.exports = { createApp, createProductionApp };
