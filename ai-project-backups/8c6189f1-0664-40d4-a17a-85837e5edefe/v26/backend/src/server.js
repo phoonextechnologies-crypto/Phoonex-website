@@ -127,7 +127,7 @@ function createProductionApp() {
   const authClient = createClient(url, anonKey, { auth: { persistSession: false, autoRefreshToken: false } });
   const createUserClient = accessToken => createClient(url, anonKey, {
     auth: { persistSession: false, autoRefreshToken: false },
-    global: { headers: { Authorization: \`Bearer \${accessToken}\` } }
+    global: { headers: { Authorization: 'Bearer ' + accessToken } }
   });
   return createApp({ authClient, createUserClient });
 }
@@ -135,6 +135,6 @@ function createProductionApp() {
 if (require.main === module) {
   const app = createProductionApp();
   const port = Number(process.env.PORT || 3000);
-  app.listen(port, () => console.log(\`Server listening on port \${port}\`));
+  app.listen(port, () => console.log('Server listening on port ' + port));
 }
 module.exports = { createApp, createProductionApp };
