@@ -1978,6 +1978,7 @@ view.querySelectorAll('[data-download-draft]').forEach(button => {
           <button class="secondary" id="pho-agent-refresh">Refresh Agents</button>
           <button class="primary" id="pho-import-v25">Import Komal Project V25 Draft</button>
           <button class="primary" id="pho-import-v26">Import Komal Project V26 Draft</button>
+          <button class="primary" id="pho-import-v27">Import Komal Project V27 Draft</button>
           <button class="secondary" id="pho-agent-scan">Scan Enquiries & Workflows</button>
           <button class="secondary" id="pho-agent-prepare">AI-Prepare New Enquiries</button>
           <button class="secondary" id="pho-security-scan">Run Security Draft Scan</button>
@@ -2069,6 +2070,24 @@ view.querySelectorAll('[data-download-draft]').forEach(button => {
         showMessage('V26 import successful. Draft record and files are being verified.');
       } catch (error) {
         showError(error.message || 'V26 import failed.');
+      } finally {
+        button.disabled = false;
+      }
+    });
+
+    document.getElementById('pho-import-v27').addEventListener('click', async event => {
+      const button = event.currentTarget;
+      if (!confirm('Komal Real Estate workflow ke liye V27 role-based dashboard integration private draft import hoga. V26 preserve rahega. Koi live customer system deploy ya deliver nahi hoga. Continue?')) return;
+      button.disabled = true;
+      showMessage('Admin session verify karke V27 private draft import ho raha hai...');
+      try {
+        const { data, error } = await sb.functions.invoke('phoonex-import-v27-draft', { body: {} });
+        if (error) throw error;
+        if (!data?.success) throw new Error(data?.error || 'V27 import failed');
+        showResult('Komal Real Estate V27 dashboard draft import', data);
+        showMessage('V27 import successful. Draft record and files are being verified.');
+      } catch (error) {
+        showError(error.message || 'V27 import failed.');
       } finally {
         button.disabled = false;
       }
