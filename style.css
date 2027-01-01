@@ -367,3 +367,14 @@
   .nav-links a{padding:12px 5px}
   .nav-cta{margin-top:8px;text-align:center}
 }
+
+
+/* Tablet layout balance: keep enquiry fields readable and avoid a narrow side panel. */
+@media (min-width:601px) and (max-width:850px){
+  .section-block{padding-top:90px;padding-bottom:90px}
+  .about-grid{grid-template-columns:1fr 1fr;gap:28px}
+  .contact-section{grid-template-columns:1fr;gap:18px}
+  .contact-panel{padding:34px}
+  .contact-side{min-height:230px}
+  .contact-side .side-orbit{width:210px;height:210px}
+}
