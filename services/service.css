@@ -97,3 +97,30 @@
   .app-nav button{padding:7px 5px;font-size:9px}
   .analytics-metrics{grid-template-columns:1fr 1fr}
 }
+
+
+/* Keyboard, touch and reduced-motion refinements */
+.service-page :focus-visible{
+  outline:2px solid var(--cyan);
+  outline-offset:4px;
+}
+@media (max-width:640px){
+  .service-actions .button,
+  .demo-controls button,
+  .demo-tab,
+  .app-nav button{
+    min-height:44px;
+  }
+  .service-actions .button{flex:1 1 145px}
+  .demo-controls button{flex:1 1 auto}
+}
+@media (prefers-reduced-motion:reduce){
+  .service-page *,
+  .service-page *::before,
+  .service-page *::after{
+    scroll-behavior:auto!important;
+    animation-duration:.01ms!important;
+    animation-iteration-count:1!important;
+    transition-duration:.01ms!important;
+  }
+}
