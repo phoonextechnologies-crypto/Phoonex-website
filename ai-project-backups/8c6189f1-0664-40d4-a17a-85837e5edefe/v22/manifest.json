@@ -1,0 +1,79 @@
+{
+  "workflow_id": "8c6189f1-0664-40d4-a17a-85837e5edefe",
+  "original_draft_id": "758eb64a-f4cd-4e45-be08-a882aaf0d62f",
+  "repaired_draft_id": "1952a336-8b6c-4392-9d2c-3b5f8dd17640",
+  "version": 22,
+  "files": [
+    {
+      "path": "package.json",
+      "purpose": "Root package definition with scripts and dependencies including jsonwebtoken",
+      "storage_path": "8c6189f1-0664-40d4-a17a-85837e5edefe/v22/package.json",
+      "size_bytes": 562,
+      "content_type": "application/json"
+    },
+    {
+      "path": ".env.example",
+      "purpose": "Environment variable placeholders including ALLOWED_ORIGINS",
+      "storage_path": "8c6189f1-0664-40d4-a17a-85837e5edefe/v22/.env.example",
+      "size_bytes": 263,
+      "content_type": "text/plain"
+    },
+    {
+      "path": "migrations/20241001_create_tables.sql",
+      "purpose": "SQL migration to create tables, roles, RLS policies and triggers",
+      "storage_path": "8c6189f1-0664-40d4-a17a-85837e5edefe/v22/migrations/20241001_create_tables.sql",
+      "size_bytes": 3639,
+      "content_type": "text/plain"
+    },
+    {
+      "path": "backend/src/server.js",
+      "purpose": "Express backend with CORS restriction, GET /api/leads route, and auth middleware",
+      "storage_path": "8c6189f1-0664-40d4-a17a-85837e5edefe/v22/backend/src/server.js",
+      "size_bytes": 4875,
+      "content_type": "text/javascript"
+    },
+    {
+      "path": "frontend/src/App.jsx",
+      "purpose": "Main React component with safe whatsapp number evaluation",
+      "storage_path": "8c6189f1-0664-40d4-a17a-85837e5edefe/v22/frontend/src/App.jsx",
+      "size_bytes": 2507,
+      "content_type": "text/plain"
+    },
+    {
+      "path": "frontend/src/LeadForm.jsx",
+      "purpose": "Lead capture form with client‑side validation and API call",
+      "storage_path": "8c6189f1-0664-40d4-a17a-85837e5edefe/v22/frontend/src/LeadForm.jsx",
+      "size_bytes": 2480,
+      "content_type": "text/plain"
+    },
+    {
+      "path": "README.md",
+      "purpose": "Project documentation and setup guide",
+      "storage_path": "8c6189f1-0664-40d4-a17a-85837e5edefe/v22/README.md",
+      "size_bytes": 3123,
+      "content_type": "text/markdown"
+    },
+    {
+      "path": "test/lead.test.js",
+      "purpose": "Automated tests for lead input validation",
+      "storage_path": "8c6189f1-0664-40d4-a17a-85837e5edefe/v22/test/lead.test.js",
+      "size_bytes": 1555,
+      "content_type": "text/javascript"
+    },
+    {
+      "path": "CODE_REVIEW.md",
+      "purpose": "Updated AI code review report with resolved verification blockers",
+      "storage_path": "8c6189f1-0664-40d4-a17a-85837e5edefe/v22/CODE_REVIEW.md",
+      "size_bytes": 654,
+      "content_type": "text/markdown"
+    },
+    {
+      "path": "CODE_REPAIR_REPORT.md",
+      "purpose": "Existing draft repair report",
+      "storage_path": "8c6189f1-0664-40d4-a17a-85837e5edefe/v22/CODE_REPAIR_REPORT.md",
+      "size_bytes": 1030,
+      "content_type": "text/markdown"
+    }
+  ],
+  "created_at": "2027-01-01T11:19:16.049Z"
+}
