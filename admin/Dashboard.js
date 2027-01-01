@@ -1464,9 +1464,10 @@ view.querySelectorAll('[data-ai-test-draft]').forEach(button => {
       if (error) throw error;
 
       if (!data?.success) {
-        throw new Error(
-          data?.error || data?.message || 'Test request failed.'
-        );
+        const detail = data?.error || data?.message || data?.execution?.details || data?.details || 'E2B test did not pass; response details are shown below.';
+        output.textContent = JSON.stringify(data, null, 2);
+        showError('E2B test did not pass: ' + detail);
+        return;
       }
 
       const qaCompletedAt = new Date().toISOString();
