@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#10213a">
+  <title>PHOONEX Real Estate | Lead Desk</title>
+  <link rel="stylesheet" href="./styles.css">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.39.0/dist/umd/supabase.min.js"></script>
+  <script src="./config.js"></script>
+  <script src="./app.js" defer></script>
+</head>
+<body>
+  <main class="shell">
+    <section id="login-panel" class="login-panel">
+      <div class="brand-mark">P</div>
+      <p class="eyebrow">PHOONEX TECHNOLOGIES</p>
+      <h1>Real Estate Lead Desk</h1>
+      <p class="muted">Sign in with your staff account to manage leads securely.</p>
+      <form id="login-form" class="stack">
+        <label>Email<input id="login-email" type="email" autocomplete="username" required></label>
+        <label>Password<input id="login-password" type="password" autocomplete="current-password" required></label>
+        <button type="submit">Sign in</button>
+        <p id="login-error" class="error" role="alert"></p>
+      </form>
+    </section>
+
+    <section id="app-panel" hidden>
+      <header class="topbar">
+        <div><p class="eyebrow">PHOONEX TECHNOLOGIES</p><h1>Lead Desk</h1></div>
+        <div class="account"><span id="user-role" class="role-chip"></span><span id="user-email"></span><button id="logout-button" class="button-quiet" type="button">Log out</button></div>
+      </header>
+      <section class="welcome">
+        <div><h2>Lead management</h2><p class="muted">Your access is controlled by your staff role and Supabase Row Level Security.</p></div>
+        <button id="refresh-button" class="button-secondary" type="button">Refresh leads</button>
+      </section>
+      <section class="stats" aria-label="Lead summary">
+        <article><span>Total visible leads</span><strong id="total-count">0</strong></article>
+        <article><span>New</span><strong id="new-count">0</strong></article>
+        <article><span>Qualified</span><strong id="qualified-count">0</strong></article>
+      </section>
+      <section class="workspace">
+        <section class="panel">
+          <div class="section-heading"><div><p class="eyebrow">PIPELINE</p><h2>Leads</h2></div><input id="search-input" class="search" type="search" placeholder="Search name or email" aria-label="Search leads"></div>
+          <div id="lead-list" class="lead-list"><p class="muted">Loading leads…</p></div>
+        </section>
+        <aside class="panel" id="create-panel">
+          <p class="eyebrow">NEW RECORD</p><h2>Add a lead</h2>
+          <form id="lead-form" class="stack">
+            <label>Full name<input name="name" minlength="2" maxlength="100" required></label>
+            <label>Email<input name="email" type="email" maxlength="254" required></label>
+            <label>Phone<input name="phone" type="tel" pattern="\+?[0-9]{7,15}" placeholder="+919876543210" required></label>
+            <label>Budget<input name="budget" type="number" min="1" step="1" required></label>
+            <label>Location<input name="location" minlength="2" maxlength="100" required></label>
+            <label id="assignee-label" hidden>Assign to sales agent<select name="assigned_agent" id="assigned-agent"><option value="">Unassigned</option></select></label>
+            <button type="submit">Save lead</button>
+            <p id="form-message" class="muted" role="status"></p>
+          </form>
+        </aside>
+      </section>
+      <p id="global-message" class="muted" role="status"></p>
+      <footer>PHOONEX • Internal staff workspace • Customer data access is role-restricted.</footer>
+    </section>
+  </main>
+</body>
+</html>
