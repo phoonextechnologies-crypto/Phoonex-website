@@ -1976,6 +1976,7 @@ view.querySelectorAll('[data-download-draft]').forEach(button => {
         <p class="muted-small">Central Manager, employee agents, security checks aur project validation ka control panel.</p>
         <div style="display:flex;gap:10px;flex-wrap:wrap;margin:16px 0">
           <button class="secondary" id="pho-agent-refresh">Refresh Agents</button>
+          <button class="primary" id="pho-import-v25">Import Komal Project V25 Draft</button>
           <button class="secondary" id="pho-agent-scan">Scan Enquiries & Workflows</button>
           <button class="secondary" id="pho-agent-prepare">AI-Prepare New Enquiries</button>
           <button class="secondary" id="pho-security-scan">Run Security Draft Scan</button>
@@ -2035,6 +2036,24 @@ view.querySelectorAll('[data-download-draft]').forEach(button => {
       heading.textContent = label;
       resultBox.append(heading, pre);
     };
+
+    document.getElementById('pho-import-v25').addEventListener('click', async event => {
+      const button = event.currentTarget;
+      if (!confirm('Komal Real Estate workflow ke liye GitHub backup se V25 private draft import hoga. Existing V24 preserve rahega. Koi live customer system deploy ya deliver nahi hoga. Continue?')) return;
+      button.disabled = true;
+      showMessage('Admin session verify karke V25 private draft import ho raha hai...');
+      try {
+        const { data, error } = await sb.functions.invoke('phoonex-import-v25-draft', { body: {} });
+        if (error) throw error;
+        if (!data?.success) throw new Error(data?.error || 'V25 import failed');
+        showResult('Komal Real Estate V25 draft import', data);
+        showMessage('V25 import request successful. Draft record and files are being verified.');
+      } catch (error) {
+        showError(error.message || 'V25 import failed.');
+      } finally {
+        button.disabled = false;
+      }
+    });
 
     document.getElementById('pho-agent-refresh').addEventListener('click', () => render());
     document.getElementById('pho-agent-scan').addEventListener('click', async event => {
