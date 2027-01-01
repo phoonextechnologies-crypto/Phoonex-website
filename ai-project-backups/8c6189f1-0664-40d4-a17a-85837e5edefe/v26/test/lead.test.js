@@ -69,19 +69,20 @@ async function startServer(t, role, userId) {
   const profile = { id: userId, email: 'test@example.com', role };
   const profileQuery = db.from('profiles');
   const originalSingle = profileQuery.single;
-  const app = createApp({ authClient, createUserClient: () => ({
+  let databaseClientToken = null;
+  const app = createApp({ authClient, createUserClient: token => { databaseClientToken = token; return ({
     from(table) {
       if (table === 'profiles') return {
         select: () => ({ eq: () => ({ single: async () => ({ data: profile, error: null }) }) })
       };
       return db.from(table);
     }
-  }) });
+  }) } });
   const server = app.listen(0);
   await new Promise(resolve => server.once('listening', resolve));
   t.after(() => new Promise(resolve => server.close(resolve)));
   const url = `http://127.0.0.1:${server.address().port}`;
-  return { url, db };
+  return { url, db, getDatabaseClientToken: () => databaseClientToken };
 }
 
 test('the production lead schema is the schema used by validation', () => {
@@ -126,4 +127,12 @@ test('sales agent cannot transfer ownership of an existing lead', async t => {
     body: JSON.stringify({ assigned_agent: '33333333-3333-4333-8333-333333333333' })
   });
   assert.equal(response.status, 403);
+});
+
+
+test('uses the validated bearer token for the database client', async t => {
+  const { url, getDatabaseClientToken } = await startServer(t, 'admin', '11111111-1111-4111-8111-111111111111');
+  const response = await fetch(url + '/api/leads', { headers: { Authorization: 'Bearer valid-token' } });
+  assert.equal(response.status, 200);
+  assert.equal(getDatabaseClientToken(), 'valid-token');
 });
