@@ -343,3 +343,27 @@
 .faq-item summary:focus-visible{outline:2px solid var(--cyan);outline-offset:5px}
 @media(max-width:850px){.process-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:600px){.process-grid{grid-template-columns:1fr;gap:12px}.process-card{min-height:0;padding:22px}.process-card h3{margin:15px 0 9px}.faq-block{margin-top:65px}.faq-item summary{font-size:15px}}
+
+
+/* Tablet navigation: prevent desktop links from compressing on mid-size screens. */
+@media (min-width:601px) and (max-width:850px){
+  .site-header{height:76px;padding:0 24px}
+  .menu-toggle{display:block;flex:0 0 auto;padding:8px 10px}
+  .nav-links{
+    display:none;
+    position:absolute;
+    top:75px;
+    left:0;
+    right:0;
+    padding:14px 24px 20px;
+    background:#08182f;
+    border-bottom:1px solid var(--line);
+    flex-direction:column;
+    align-items:stretch;
+    gap:0;
+    box-shadow:0 16px 28px #0004;
+  }
+  .nav-links.open{display:flex}
+  .nav-links a{padding:12px 5px}
+  .nav-cta{margin-top:8px;text-align:center}
+}
