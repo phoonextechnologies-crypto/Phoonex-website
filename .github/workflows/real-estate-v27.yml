@@ -1,0 +1,25 @@
+name: Real Estate V27 Tests
+
+on:
+  push:
+    paths:
+      - "ai-project-backups/8c6189f1-0664-40d4-a17a-85837e5edefe/v27/**"
+      - ".github/workflows/real-estate-v27.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: ai-project-backups/8c6189f1-0664-40d4-a17a-85837e5edefe/v27
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --no-audit --no-fund
+      - run: npm test
