@@ -944,6 +944,10 @@ async function renderOnHold() {
               <div
                 class="content-panel"
                 data-project-card
+                data-quote-customer="${esc(item.customer_name || 'Customer')}"
+                data-quote-email="${esc(item.customer_email || '')}"
+                data-quote-country="${esc(item.requirements?.country || '')}"
+                data-quote-service="${esc(item.service_type || '')}"
                 style="margin-bottom:22px;border:1px solid #24415e"
               >
                 <h3>${esc(item.project_title || 'Untitled Project')}</h3>
@@ -1614,11 +1618,11 @@ view.querySelectorAll('[data-ai-test-draft]').forEach(button => {
             workflow_id: workflowId,
             quote_version: nextVersion,
             quote_number: quoteNumber,
-            customer_name: card.querySelector('p strong')?.parentElement?.textContent?.replace('Customer:', '').trim() || 'Customer',
-            customer_email: null,
-            customer_country: null,
+            customer_name: card.dataset.quoteCustomer || 'Customer',
+            customer_email: card.dataset.quoteEmail || null,
+            customer_country: card.dataset.quoteCountry || null,
             project_title: card.querySelector('h3')?.textContent?.trim() || 'Project',
-            service_type: null,
+            service_type: card.dataset.quoteService || null,
             base_amount_paise: baseAmountPaise,
             currency,
             exchange_rate: exchangeRate,
