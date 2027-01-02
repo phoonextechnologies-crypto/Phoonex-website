@@ -232,6 +232,7 @@
       name: data.name.trim(),
       email: data.email.trim(),
       phone: data.phone.trim() || '',
+      country: data.country.trim(),
       subject: data.subject.trim() || 'Website Enquiry',
       message: data.message.trim()
     }
