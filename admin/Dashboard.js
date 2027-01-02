@@ -1979,6 +1979,7 @@ view.querySelectorAll('[data-download-draft]').forEach(button => {
           <button class="primary" id="pho-import-v25">Import Komal Project V25 Draft</button>
           <button class="primary" id="pho-import-v26">Import Komal Project V26 Draft</button>
           <button class="primary" id="pho-import-v27">Import Komal Project V27 Draft</button>
+          <button class="primary" id="pho-import-v28">Import Komal Project V28 Draft</button>
           <button class="secondary" id="pho-agent-scan">Scan Enquiries & Workflows</button>
           <button class="secondary" id="pho-agent-prepare">AI-Prepare New Enquiries</button>
           <button class="secondary" id="pho-security-scan">Run Security Draft Scan</button>
@@ -2088,6 +2089,24 @@ view.querySelectorAll('[data-download-draft]').forEach(button => {
         showMessage('V27 import successful. Draft record and files are being verified.');
       } catch (error) {
         showError(error.message || 'V27 import failed.');
+      } finally {
+        button.disabled = false;
+      }
+    });
+
+    document.getElementById('pho-import-v28').addEventListener('click', async event => {
+      const button = event.currentTarget;
+      if (!confirm('Komal Real Estate workflow ke liye V28 AI chat source private draft import hoga. V27 preserve rahega. Koi live chatbot, WhatsApp message ya production deployment activate nahi hoga. Continue?')) return;
+      button.disabled = true;
+      showMessage('Admin session verify karke V28 private draft import ho raha hai...');
+      try {
+        const { data, error } = await sb.functions.invoke('phoonex-import-v28-draft', { body: {} });
+        if (error) throw error;
+        if (!data?.success) throw new Error(data?.error || 'V28 import failed');
+        showResult('Komal Real Estate V28 AI chat draft import', data);
+        showMessage('V28 import successful. Private draft saved; E2B and security verification still required.');
+      } catch (error) {
+        showError(error.message || 'V28 import failed.');
       } finally {
         button.disabled = false;
       }
