@@ -279,6 +279,10 @@ const view = document.getElementById('view');
                   ${esc(item.customer_phone || 'Not provided')}
                 </p>
 
+                <p><strong>Country / Region:</strong>
+                  ${esc(item.requirements?.country || 'Not provided')}
+                </p>
+
                 <p><strong>Service:</strong>
                   ${esc(item.service_type || 'Not specified')}
                 </p>
@@ -2561,7 +2565,8 @@ view.querySelectorAll('[data-download-draft]').forEach(button => {
                       <td>
                         ${esc(item.name)}<br>
                         ${esc(item.email)}<br>
-                        ${esc(item.phone)}
+                        ${esc(item.phone)}<br>
+                        ${esc(item.country || 'Country not provided')}
                       </td>
 
                       <td>
