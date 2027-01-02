@@ -203,6 +203,24 @@
     const amountInput = budgetForm.querySelector('[name="budget_amount"]');
     const currencyInput = budgetForm.querySelector('[name="budget_currency"]');
     const conversionLabel = document.getElementById('budget-conversion');
+    const countryInput = budgetForm.querySelector('[name="country"]');
+    const countryCurrency = [
+      [/india/i, 'INR'], [/united states|usa|america/i, 'USD'],
+      [/united kingdom|uk|britain|england|scotland|wales/i, 'GBP'],
+      [/united arab emirates|uae|dubai|abu dhabi/i, 'AED'],
+      [/canada/i, 'CAD'], [/australia/i, 'AUD'], [/singapore/i, 'SGD'],
+      [/japan/i, 'JPY'], [/germany|france|italy|spain|netherlands|ireland|euro/i, 'EUR']
+    ];
+    function suggestCountryCurrency() {
+      const country = countryInput?.value || '';
+      const match = countryCurrency.find(([pattern]) => pattern.test(country));
+      if (match) {
+        currencyInput.value = match[1];
+        updateBudgetConversion();
+      }
+    }
+    countryInput?.addEventListener('change', suggestCountryCurrency);
+    countryInput?.addEventListener('blur', suggestCountryCurrency);
     let budgetRateRequest = 0;
     async function updateBudgetConversion() {
       const amount = Number(amountInput?.value || 0);
