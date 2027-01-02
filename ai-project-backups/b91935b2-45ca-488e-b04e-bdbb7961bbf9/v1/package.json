@@ -1,0 +1,19 @@
+{
+  "name": "good-baby-ecommerce-phoonex",
+  "version": "1.0.0",
+  "type": "module",
+  "description": "Good Baby E-Commerce Website & Portal powered by PHOONEX AI Automation",
+  "scripts": {
+    "test": "node --test tests/project.test.js",
+    "build": "echo 'No build step required for static frontend assets'"
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "^2.39.0"
+  },
+  "devDependencies": {
+    "dotenv": "^16.4.5"
+  },
+  "engines": {
+    "node": ">=22.0.0"
+  }
+}
