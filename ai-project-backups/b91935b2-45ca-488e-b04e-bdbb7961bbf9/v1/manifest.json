@@ -1,0 +1,80 @@
+{
+  "workflow_id": "b91935b2-45ca-488e-b04e-bdbb7961bbf9",
+  "draft_id": "29926735-76b7-4c50-a7c1-2ab86604878c",
+  "project_title": "Good Baby E-Commerce Website & Portal - PHOONEX AI Automation",
+  "version": 1,
+  "backed_up_at": "2027-01-02T10:22:32.042Z",
+  "files": [
+    {
+      "path": "package.json",
+      "purpose": "Root package configuration for testing and dependencies.",
+      "storage_path": "b91935b2-45ca-488e-b04e-bdbb7961bbf9/v1/package.json",
+      "size_bytes": 476,
+      "content_type": "application/json"
+    },
+    {
+      "path": ".env.example",
+      "purpose": "Configuration template for Supabase and application secrets.",
+      "storage_path": "b91935b2-45ca-488e-b04e-bdbb7961bbf9/v1/.env.example",
+      "size_bytes": 163,
+      "content_type": "text/plain"
+    },
+    {
+      "path": "index.html",
+      "purpose": "Main HTML shell for the PHOONEX project confirmation dashboard.",
+      "storage_path": "b91935b2-45ca-488e-b04e-bdbb7961bbf9/v1/index.html",
+      "size_bytes": 2152,
+      "content_type": "text/html"
+    },
+    {
+      "path": "style.css",
+      "purpose": "Responsive accessible styling for the confirmation view.",
+      "storage_path": "b91935b2-45ca-488e-b04e-bdbb7961bbf9/v1/style.css",
+      "size_bytes": 2377,
+      "content_type": "text/css"
+    },
+    {
+      "path": "app.js",
+      "purpose": "Client-side interactivity and simulation of download/chat triggers with API integration contract.",
+      "storage_path": "b91935b2-45ca-488e-b04e-bdbb7961bbf9/v1/app.js",
+      "size_bytes": 1947,
+      "content_type": "text/javascript"
+    },
+    {
+      "path": "supabase/migrations/20261221000000_good_baby_schema.sql",
+      "purpose": "Database schema, custom roles, and RLS policies for Good Baby E-Commerce",
+      "storage_path": "b91935b2-45ca-488e-b04e-bdbb7961bbf9/v1/supabase/migrations/20261221000000_good_baby_schema.sql",
+      "size_bytes": 1955,
+      "content_type": "text/plain"
+    },
+    {
+      "path": "supabase/functions/submit-project/index.ts",
+      "purpose": "Supabase Edge Function for processing confirmed chatbot summaries and triggering alerts",
+      "storage_path": "b91935b2-45ca-488e-b04e-bdbb7961bbf9/v1/supabase/functions/submit-project/index.ts",
+      "size_bytes": 4792,
+      "content_type": "text/plain"
+    },
+    {
+      "path": "tests/project.test.js",
+      "purpose": "Automated test suite verifying data validation, payload mapping, and project confirmation logic.",
+      "storage_path": "b91935b2-45ca-488e-b04e-bdbb7961bbf9/v1/tests/project.test.js",
+      "size_bytes": 989,
+      "content_type": "text/javascript"
+    },
+    {
+      "path": "README.md",
+      "purpose": "Setup instructions and project overview for the founder and developers.",
+      "storage_path": "b91935b2-45ca-488e-b04e-bdbb7961bbf9/v1/README.md",
+      "size_bytes": 840,
+      "content_type": "text/markdown"
+    },
+    {
+      "path": "CODE_REVIEW.md",
+      "purpose": "AI-generated code review report",
+      "storage_path": "b91935b2-45ca-488e-b04e-bdbb7961bbf9/v1/CODE_REVIEW.md",
+      "size_bytes": 4427,
+      "content_type": "text/markdown"
+    }
+  ],
+  "code_review_completed": false
+}
