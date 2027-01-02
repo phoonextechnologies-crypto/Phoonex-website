@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#10213a">
+  <title>Property Assistant | PHOONEX Real Estate</title>
+  <link rel="stylesheet" href="./chat.css">
+  <script src="./config.js"></script>
+  <script src="./chat.js" defer></script>
+</head>
+<body>
+  <main class="chat-shell">
+    <header class="chat-header">
+      <a class="brand" href="./index.html"><span class="brand-mark">P</span><span><strong>PHOONEX</strong><small>REAL ESTATE</small></span></a>
+      <span class="secure-label">Property enquiry assistant</span>
+    </header>
+    <section class="intro">
+      <p class="eyebrow">LET'S FIND THE RIGHT PROPERTY</p>
+      <h1>How can we help you today?</h1>
+      <p>Ask about your property requirements. The assistant can help collect your questions; please confirm listing details with our team.</p>
+    </section>
+    <section class="chat-panel" aria-label="Property assistant">
+      <div class="assistant-head"><span class="avatar">P</span><div><strong>Property Assistant</strong><small id="status">Checking assistant availability…</small></div><span class="online-dot"></span></div>
+      <div id="messages" class="messages" aria-live="polite">
+        <article class="message assistant">Hello! Welcome. Are you looking to buy, rent, or explore an investment property?</article>
+      </div>
+      <form id="chat-form" class="composer">
+        <label class="sr-only" for="message">Your message</label>
+        <textarea id="message" maxlength="1200" rows="2" placeholder="Type your property question…" required></textarea>
+        <button id="send" type="submit">Send</button>
+      </form>
+      <p id="notice" class="notice" role="status">Do not share passwords, bank details or identity documents in this chat.</p>
+    </section>
+    <footer>AI-generated responses may be inaccurate. Property availability, pricing and legal details must be confirmed by the authorised sales team.</footer>
+  </main>
+</body>
+</html>
