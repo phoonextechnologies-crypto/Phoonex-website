@@ -992,9 +992,9 @@ async function renderOnHold() {
                     ${projectQuotes.length ? projectQuotes.map(quote => `
                       <div style="padding:9px;margin:7px 0;background:#10243a;border-radius:7px">
                         <p style="margin:2px 0"><strong>${esc(quote.quote_number)}</strong> · V${esc(quote.quote_version)} · ${esc(quote.currency)} ${(Number(quote.quoted_amount_minor || 0) / 100).toFixed(2)}</p>
-                        <p style="margin:2px 0">Base: INR ${(Number(quote.base_amount_paise || 0) / 100).toFixed(2)} · FX: ${esc(quote.exchange_rate)} · Status: ${esc(String(quote.status || '').toUpperCase())}</p>
+                        <p style="margin:2px 0">Base: INR ${(Number(quote.base_amount_paise || 0) / 100).toFixed(2)} · Rate: 1 ${esc(quote.currency)} = ₹${Number(quote.exchange_rate || 0).toFixed(4)} · Status: ${esc(String(quote.status || '').toUpperCase())}</p>
                         <p class="muted-small" style="margin:2px 0">Valid until: ${esc(quote.valid_until || 'Not set')}</p>
-                        ${['draft','sent'].includes(quote.status) ? `<button type="button" class="secondary" data-quote-link="${esc(quote.id)}" style="margin-top:6px">Create / Regenerate Customer Review Link</button>` : '<span class="muted-small">Customer response recorded.</span>'}
+                        ${['draft','sent'].includes(quote.status) ? `<button type="button" class="secondary" data-quote-link="${esc(quote.id)}" style="margin-top:6px">Create / Regenerate Customer Review Link</button>` : quote.status === 'superseded' ? '<span class="muted-small">Superseded — previous customer link revoked.</span>' : '<span class="muted-small">Customer response recorded or quotation closed.</span>'}
                       </div>
                     `).join('') : '<p class="muted-small">No quotations created yet.</p>'}
                     <label>Base project price (INR)</label>
