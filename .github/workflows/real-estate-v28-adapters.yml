@@ -1,4 +1,4 @@
-name: Real Estate V28 Adapter Tests
+name: Real Estate V28 Tests
 on:
   push:
     paths:
@@ -18,4 +18,5 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - run: node --test test/provider-adapters.test.js
+      - run: npm install --ignore-scripts
+      - run: npm test
