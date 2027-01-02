@@ -88,7 +88,7 @@
         setText('quote-amount', currency(Number(quote.quoted_amount_minor)/100, quote.currency));
         setText('quote-validity', quote.valid_until || 'Not specified');
         setText('quote-base', currency(Number(quote.base_amount_paise)/100, 'INR'));
-        setText('quote-rate', '1 INR = ' + Number(quote.exchange_rate) + ' ' + quote.currency + ' · ' + quote.exchange_rate_source + ' · ' + new Date(quote.exchange_rate_as_of).toLocaleString());
+        setText('quote-rate', '1 ' + quote.currency + ' = ₹' + Number(quote.exchange_rate).toFixed(4) + ' INR · ' + quote.exchange_rate_source + ' · ' + new Date(quote.exchange_rate_as_of).toLocaleString());
         const notes = document.getElementById('quote-notes');
         if (quote.notes) { notes.hidden = false; notes.textContent = 'Notes: ' + quote.notes; }
         content.hidden = false;
