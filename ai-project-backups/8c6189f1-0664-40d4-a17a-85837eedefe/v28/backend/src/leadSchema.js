@@ -1,3 +1,4 @@
+// Shared lead validation schemas for V28 staff CRM routes.
 const Joi = require('joi');
 
 const leadSchema = Joi.object({
