@@ -994,6 +994,7 @@ async function renderOnHold() {
                         <p style="margin:2px 0"><strong>${esc(quote.quote_number)}</strong> · V${esc(quote.quote_version)} · ${esc(quote.currency)} ${(Number(quote.quoted_amount_minor || 0) / 100).toFixed(2)}</p>
                         <p style="margin:2px 0">Base: INR ${(Number(quote.base_amount_paise || 0) / 100).toFixed(2)} · FX: ${esc(quote.exchange_rate)} · Status: ${esc(String(quote.status || '').toUpperCase())}</p>
                         <p class="muted-small" style="margin:2px 0">Valid until: ${esc(quote.valid_until || 'Not set')}</p>
+                        ${['draft','sent'].includes(quote.status) ? `<button type="button" class="secondary" data-quote-link="${esc(quote.id)}" style="margin-top:6px">Create / Regenerate Customer Review Link</button>` : '<span class="muted-small">Customer response recorded.</span>'}
                       </div>
                     `).join('') : '<p class="muted-small">No quotations created yet.</p>'}
                     <label>Base project price (INR)</label>
@@ -1640,6 +1641,39 @@ view.querySelectorAll('[data-ai-test-draft]').forEach(button => {
           await render();
         } catch (error) {
           showError(error.message || 'Draft quotation save nahi hui.');
+          button.disabled = false;
+        }
+      });
+    });
+
+    // ISSUE A ONE-TIME CUSTOMER QUOTATION REVIEW LINK
+    view.querySelectorAll('[data-quote-link]').forEach(button => {
+      button.addEventListener('click', async () => {
+        const quoteId = button.dataset.quoteLink;
+        if (!confirm('A new secure customer link will be created. Any previous link for this quotation will stop working. Continue?')) return;
+        button.disabled = true;
+        try {
+          const { data, error } = await sb.functions.invoke('phoonex-quote-review', {
+            body: { action: 'create_link', quote_id: quoteId }
+          });
+          if (error) {
+            let detail = error.message || 'Could not create quote link.';
+            try { if (error.context?.json) detail += '\\n' + JSON.stringify(await error.context.json(), null, 2); } catch (_) {}
+            throw new Error(detail);
+          }
+          if (!data?.success || !data?.token) throw new Error(data?.error || 'Quote link was not created.');
+          const link = new URL('quote.html', window.location.href);
+          link.searchParams.set('token', data.token);
+          const linkText = link.toString();
+          try {
+            await navigator.clipboard.writeText(linkText);
+            showMessage('Secure customer quotation link copied. Share it with the customer via your approved channel.');
+          } catch (_) {
+            window.prompt('Copy this secure customer quotation link:', linkText);
+          }
+          await render();
+        } catch (error) {
+          showError(error.message || 'Customer quote link could not be created.');
           button.disabled = false;
         }
       });
