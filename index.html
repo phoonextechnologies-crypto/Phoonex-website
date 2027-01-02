@@ -170,6 +170,23 @@
         <form id="contact-form" class="contact-form">
           <div class="form-row"><label>Your name<input name="name" required maxlength="100" autocomplete="name" placeholder="Full name"></label><label>Email address<input name="email" type="email" required maxlength="254" autocomplete="email" placeholder="you@example.com"></label></div>
           <div class="form-row"><label>Country / Region<input name="country" required maxlength="100" autocomplete="country-name" placeholder="e.g. India, United States, United Kingdom"></label><label>Phone / WhatsApp (optional)<input name="phone" maxlength="25" autocomplete="tel" inputmode="tel" placeholder="+1 555 123 4567"></label></div>
+          <div class="form-row">
+            <label>Estimated budget (optional)<input name="budget_amount" type="number" min="0.01" max="999999999999" step="0.01" inputmode="decimal" placeholder="Enter your budget"></label>
+            <label>Budget currency
+              <select name="budget_currency">
+                <option value="INR">INR — Indian Rupee (₹)</option>
+                <option value="USD">USD — US Dollar ($)</option>
+                <option value="GBP">GBP — Pound Sterling (£)</option>
+                <option value="EUR">EUR — Euro (€)</option>
+                <option value="AED">AED — UAE Dirham</option>
+                <option value="CAD">CAD — Canadian Dollar</option>
+                <option value="AUD">AUD — Australian Dollar</option>
+                <option value="SGD">SGD — Singapore Dollar</option>
+                <option value="JPY">JPY — Japanese Yen (¥)</option>
+              </select>
+            </label>
+          </div>
+          <p id="budget-conversion" class="form-status" aria-live="polite">Enter an optional budget to see an approximate INR equivalent.</p>
           <label>Subject<input name="subject" maxlength="150" placeholder="How can we help?"></label>
           <label>Message<textarea name="message" required maxlength="3000" rows="4" placeholder="Tell us about your project..."></textarea></label>
           <button class="button button-primary" type="submit">Send enquiry <span>↗</span></button>
