@@ -988,7 +988,7 @@ async function renderOnHold() {
                     `).join('') : '<p class="muted-small">No payment records yet.</p>'}
                     <hr style="border-color:#31506d;margin:16px 0">
                     <h5>Multi-Currency Quotations</h5>
-                    <p class="muted-small">INR remains the base price. The system fetches how many INR equal 1 unit of the selected foreign currency, saves that rate snapshot, and converts INR ÷ rate. This does not send the quote or accept payment.</p>
+                    <p class="muted-small">Enter the quotation amount in the selected currency. The system saves the INR base equivalent using amount × rate (INR per 1 unit of selected currency). This does not send the quote or accept payment.</p>
                     ${projectQuotes.length ? projectQuotes.map(quote => `
                       <div style="padding:9px;margin:7px 0;background:#10243a;border-radius:7px">
                         <p style="margin:2px 0"><strong>${esc(quote.quote_number)}</strong> · V${esc(quote.quote_version)} · ${esc(quote.currency)} ${(Number(quote.quoted_amount_minor || 0) / 100).toFixed(2)}</p>
@@ -1020,7 +1020,7 @@ async function renderOnHold() {
                     <label>Quote notes (optional)</label>
                     <textarea data-quote-notes rows="2" maxlength="2000" placeholder="Scope, taxes, delivery assumptions..." style="width:100%;box-sizing:border-box;margin:5px 0 9px"></textarea>
                     <button type="button" class="primary" data-quote-create="${esc(item.id)}">Create Draft Quotation</button>
-                    <p class="muted-small">Example: if 1 USD = ₹93.60, ₹10,000 ÷ 93.60 = about US$106.84. Always review the fetched rate and quote before creating it.</p>
+                    <p class="muted-small">Example: select USD and enter 106.84. At 1 USD = ₹93.60, PHOONEX calculates an INR base of about ₹9,999.02. Always review the fetched rate and quote before creating it.</p>
                     <hr style="border-color:#31506d;margin:16px 0">
                     <label>Milestone</label>
                     <select data-payment-milestone style="width:100%;margin:5px 0 9px">
