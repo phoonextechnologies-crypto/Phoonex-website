@@ -997,9 +997,47 @@ async function renderOnHold() {
                         ${['draft','sent'].includes(quote.status) ? `<button type="button" class="secondary" data-quote-link="${esc(quote.id)}" style="margin-top:6px">Create / Regenerate Customer Review Link</button>` : quote.status === 'superseded' ? '<span class="muted-small">Superseded — previous customer link revoked.</span>' : '<span class="muted-small">Customer response recorded or quotation closed.</span>'}
                       </div>
                     `).join('') : '<p class="muted-small">No quotations created yet.</p>'}
-                    <label data-quote-amount-label>Quotation amount (selected currency)</label>
-                    <input type="number" data-quote-amount min="0.01" step="0.01" inputmode="decimal" placeholder="Enter amount in selected currency" style="width:100%;box-sizing:border-box;margin:5px 0 5px">
-                    <p class="muted-small" data-quote-inr-preview style="margin:0 0 9px">Select currency and enter quotation amount to calculate INR equivalent.</p>
+                    <h5>Smart Project Pricing</h5>
+                    <p class="muted-small">Indicative PHOONEX catalogue; final scope and price depend on the customer's requirements. Review before saving.</p>
+                    <label>Project category</label>
+                    <select data-pricing-type style="width:100%;margin:5px 0 9px">
+                      <option value="landing">Landing / Starter Website</option>
+                      <option value="business">Business Website</option>
+                      <option value="ecommerce">E-commerce Website</option>
+                      <option value="chatbot">AI Chatbot</option>
+                      <option value="automation">AI Automation</option>
+                      <option value="software">Custom Software / Web App</option>
+                      <option value="dashboard">Dashboard / Data Analytics</option>
+                    </select>
+                    <label>Number of pages / screens</label>
+                    <input type="number" data-pricing-pages min="1" max="200" value="5" inputmode="numeric" style="width:100%;box-sizing:border-box;margin:5px 0 9px">
+                    <label>Additional custom features</label>
+                    <input type="number" data-pricing-features min="0" max="100" value="0" inputmode="numeric" style="width:100%;box-sizing:border-box;margin:5px 0 9px">
+                    <label>External integrations (payment, CRM, APIs, etc.)</label>
+                    <input type="number" data-pricing-integrations min="0" max="50" value="0" inputmode="numeric" style="width:100%;box-sizing:border-box;margin:5px 0 9px">
+                    <label>Complexity</label>
+                    <select data-pricing-complexity style="width:100%;margin:5px 0 9px">
+                      <option value="simple">Basic</option>
+                      <option value="medium" selected>Medium</option>
+                      <option value="complex">Advanced</option>
+                    </select>
+                    <label>Delivery priority</label>
+                    <select data-pricing-urgency style="width:100%;margin:5px 0 9px">
+                      <option value="standard" selected>Standard timeline</option>
+                      <option value="priority">Urgent / priority delivery</option>
+                    </select>
+                    <label>Discount (%) — standard limit 10%</label>
+                    <input type="number" data-pricing-discount min="0" max="30" step="0.5" value="0" inputmode="decimal" style="width:100%;box-sizing:border-box;margin:5px 0 9px">
+                    <label style="display:flex;gap:8px;align-items:center;margin:7px 0">
+                      <input type="checkbox" data-pricing-special-approval>
+                      Special founder approval for discount above 10%
+                    </label>
+                    <label>Special approval reason (required above 10%)</label>
+                    <input type="text" data-pricing-discount-reason maxlength="300" placeholder="Reason for exceptional discount" style="width:100%;box-sizing:border-box;margin:5px 0 9px">
+                    <div data-pricing-summary class="muted-small" style="padding:10px;background:#10243a;border-radius:8px;margin:8px 0 12px">Pricing estimate will appear here.</div>
+                    <label data-quote-amount-label>Calculated quotation amount (selected currency)</label>
+                    <input type="number" data-quote-amount min="0.01" step="0.01" inputmode="decimal" readonly placeholder="Waiting for exchange rate..." style="width:100%;box-sizing:border-box;margin:5px 0 5px">
+                    <p class="muted-small" data-quote-inr-preview style="margin:0 0 9px">Project pricing and INR equivalent will be calculated from the scope above.</p>
                     <label>Quote currency</label>
                     <select data-quote-currency style="width:100%;margin:5px 0 9px">
                       <option value="INR">INR — Indian Rupee</option>
@@ -1569,26 +1607,68 @@ view.querySelectorAll('[data-ai-test-draft]').forEach(button => {
   });
 });
 
-    // LIVE FX SNAPSHOT: INR value of one unit of selected foreign currency
+    // PHOONEX indicative catalogue based on published Indian-market price bands.
+    const pricingCatalogue = {
+      landing: { label: 'Landing / Starter Website', base: 15000, includedPages: 1, days: 5 },
+      business: { label: 'Business Website', base: 35000, includedPages: 5, days: 12 },
+      ecommerce: { label: 'E-commerce Website', base: 60000, includedPages: 5, days: 20 },
+      chatbot: { label: 'AI Chatbot', base: 30000, includedPages: 1, days: 10 },
+      automation: { label: 'AI Automation', base: 60000, includedPages: 2, days: 18 },
+      software: { label: 'Custom Software / Web App', base: 90000, includedPages: 5, days: 30 },
+      dashboard: { label: 'Dashboard / Data Analytics', base: 40000, includedPages: 3, days: 15 }
+    };
+    function calculateProjectPrice(card) {
+      const type = card.querySelector('[data-pricing-type]').value;
+      const item = pricingCatalogue[type] || pricingCatalogue.business;
+      const pages = Math.max(1, Math.min(200, Number(card.querySelector('[data-pricing-pages]').value) || 1));
+      const features = Math.max(0, Math.min(100, Number(card.querySelector('[data-pricing-features]').value) || 0));
+      const integrations = Math.max(0, Math.min(50, Number(card.querySelector('[data-pricing-integrations]').value) || 0));
+      const complexity = card.querySelector('[data-pricing-complexity]').value;
+      const urgency = card.querySelector('[data-pricing-urgency]').value;
+      const discount = Math.max(0, Math.min(30, Number(card.querySelector('[data-pricing-discount]').value) || 0));
+      const complexityFactor = complexity === 'complex' ? 1.6 : complexity === 'medium' ? 1.25 : 1;
+      const urgencyFactor = urgency === 'priority' ? 1.25 : 1;
+      const pageCost = Math.max(0, pages - item.includedPages) * 1500;
+      const featureCost = features * 2500;
+      const integrationCost = integrations * 5000;
+      const subtotal = Math.round((item.base + pageCost + featureCost + integrationCost) * complexityFactor * urgencyFactor);
+      const discountAmount = Math.round(subtotal * discount / 100);
+      const finalINR = Math.max(0, subtotal - discountAmount);
+      const dayEstimate = Math.max(1, Math.ceil((item.days + Math.max(0, pages-item.includedPages) + features * 0.75 + integrations * 1.5) * (complexity === 'complex' ? 1.6 : complexity === 'medium' ? 1.25 : 1) * (urgency === 'priority' ? 0.8 : 1)));
+      card.dataset.finalPriceInr = String(finalINR);
+      card.dataset.pricingSubtotalInr = String(subtotal);
+      card.dataset.pricingDiscountInr = String(discountAmount);
+      card.dataset.pricingDays = String(dayEstimate);
+      card.dataset.pricingTypeLabel = item.label;
+      const summary = card.querySelector('[data-pricing-summary]');
+      if (summary) summary.textContent = item.label + ' · Base ₹' + item.base.toLocaleString('en-IN') +
+        ' · Pages ₹' + pageCost.toLocaleString('en-IN') + ' · Features ₹' + featureCost.toLocaleString('en-IN') +
+        ' · Integrations ₹' + integrationCost.toLocaleString('en-IN') + ' · Complexity / urgency adjusted subtotal ₹' +
+        subtotal.toLocaleString('en-IN') + ' · Discount ₹' + discountAmount.toLocaleString('en-IN') +
+        ' (' + discount + '%) · Final INR estimate ₹' + finalINR.toLocaleString('en-IN') +
+        ' · Estimated development: ' + dayEstimate + ' days';
+      return { type, pages, features, integrations, complexity, urgency, discount, subtotal, discountAmount, finalINR, dayEstimate, item };
+    }
+
+    // LIVE FX SNAPSHOT: INR value of one unit of selected currency.
     function updateQuoteAmountPresentation(card) {
       const currency = card.querySelector('[data-quote-currency]').value;
       const amountLabel = card.querySelector('[data-quote-amount-label]');
       const amountInput = card.querySelector('[data-quote-amount]');
       const preview = card.querySelector('[data-quote-inr-preview]');
-      const amount = Number(amountInput.value);
+      const pricing = calculateProjectPrice(card);
       const rate = Number(card.querySelector('[data-quote-rate]').value);
-      amountLabel.textContent = 'Quotation amount (' + currency + ')';
-      amountInput.placeholder = 'Enter amount in ' + currency;
-      if (!Number.isFinite(amount) || amount <= 0) {
-        preview.textContent = 'Enter the customer quotation amount in ' + currency + '; INR base price will be calculated automatically.';
-        return;
-      }
+      amountLabel.textContent = 'Calculated quotation amount (' + currency + ')';
       if (!Number.isFinite(rate) || rate <= 0) {
-        preview.textContent = 'Waiting for a valid exchange rate to calculate the INR base price.';
+        amountInput.value = '';
+        preview.textContent = 'Waiting for a valid exchange rate. INR estimate: ₹' + pricing.finalINR.toLocaleString('en-IN') + '.';
         return;
       }
-      const inrBase = amount * rate;
-      preview.textContent = 'PHOONEX INR base price: ₹' + inrBase.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' · Rate: 1 ' + currency + ' = ₹' + rate.toFixed(4);
+      const foreignAmount = currency === 'INR' ? pricing.finalINR : pricing.finalINR / rate;
+      amountInput.value = (Math.round(foreignAmount * 100) / 100).toFixed(2);
+      preview.textContent = 'Final PHOONEX price: ₹' + pricing.finalINR.toLocaleString('en-IN', {minimumFractionDigits:2,maximumFractionDigits:2}) +
+        ' · Customer quotation: ' + currency + ' ' + amountInput.value +
+        ' · Rate: 1 ' + currency + ' = ₹' + rate.toFixed(4);
     }
 
     let quoteFxSnapshotPromise = null;
@@ -1643,9 +1723,19 @@ view.querySelectorAll('[data-ai-test-draft]').forEach(button => {
       const currencySelect = card.querySelector('[data-quote-currency]');
       const refreshButton = card.querySelector('[data-quote-refresh-rate]');
       if (!currencySelect || !refreshButton) return;
-      currencySelect.addEventListener('change', () => refreshQuoteFxRate(card));
-      refreshButton.addEventListener('click', () => refreshQuoteFxRate(card));
-      refreshQuoteFxRate(card);
+      currencySelect.addEventListener('change', async () => {
+        await refreshQuoteFxRate(card);
+        updateQuoteAmountPresentation(card);
+      });
+      refreshButton.addEventListener('click', async () => {
+        await refreshQuoteFxRate(card);
+        updateQuoteAmountPresentation(card);
+      });
+      card.querySelectorAll('[data-pricing-type],[data-pricing-pages],[data-pricing-features],[data-pricing-integrations],[data-pricing-complexity],[data-pricing-urgency],[data-pricing-discount]').forEach(input => {
+        input.addEventListener('input', () => updateQuoteAmountPresentation(card));
+        input.addEventListener('change', () => updateQuoteAmountPresentation(card));
+      });
+      refreshQuoteFxRate(card).then(() => updateQuoteAmountPresentation(card));
     });
 
     // CREATE FOUNDER-CONTROLLED MULTI-CURRENCY QUOTE SNAPSHOTS
@@ -1653,18 +1743,37 @@ view.querySelectorAll('[data-ai-test-draft]').forEach(button => {
       button.addEventListener('click', async () => {
         const card = button.closest('[data-project-card]');
         const workflowId = button.dataset.quoteCreate;
-        const quotationAmount = Number(card.querySelector('[data-quote-amount]').value);
         const currency = card.querySelector('[data-quote-currency]').value;
         const exchangeRate = Number(card.querySelector('[data-quote-rate]').value);
         const rateSource = card.querySelector('[data-quote-source]').value.trim();
         const validUntil = card.querySelector('[data-quote-validity]').value || null;
-        const notes = card.querySelector('[data-quote-notes]').value.trim() || null;
-        const baseRupees = quotationAmount * exchangeRate;
+        const customerNotes = card.querySelector('[data-quote-notes]').value.trim();
+        const pricing = calculateProjectPrice(card);
+        updateQuoteAmountPresentation(card);
+        const quotationAmount = Number(card.querySelector('[data-quote-amount]').value);
+        const baseRupees = pricing.finalINR;
         const baseAmountPaise = Math.round(baseRupees * 100);
         const supportedCurrencies = ['INR', 'USD', 'GBP', 'EUR', 'AED', 'CAD'];
+        const specialApproval = card.querySelector('[data-pricing-special-approval]').checked;
+        const discountReason = card.querySelector('[data-pricing-discount-reason]').value.trim();
+        const notes = [
+          'Scope: ' + pricing.item.label + '; ' + pricing.pages + ' pages/screens; ' + pricing.features + ' extra features; ' + pricing.integrations + ' integrations; complexity: ' + pricing.complexity + '; delivery: ' + pricing.urgency + '.',
+          'Estimated development time: ' + pricing.dayEstimate + ' working days.',
+          'Pricing subtotal (INR): ₹' + pricing.subtotal.toFixed(2) + '; discount: ' + pricing.discount + '% (₹' + pricing.discountAmount.toFixed(2) + '); final INR estimate: ₹' + pricing.finalINR.toFixed(2) + '.',
+          pricing.discount > 10 ? 'Special founder approval: confirmed. Reason: ' + discountReason : 'Standard discount approval limit: 10%.',
+          customerNotes ? 'Additional notes: ' + customerNotes : ''
+        ].filter(Boolean).join('\n');
 
+        if (pricing.discount > 10 && (!specialApproval || discountReason.length < 8)) {
+          showError('10% se zyada discount ke liye special founder approval tick karein aur kam se kam 8 characters ka reason likhein.');
+          return;
+        }
+        if (pricing.discount > 30) {
+          showError('Discount 30% se zyada nahi ho sakta.');
+          return;
+        }
         if (!Number.isFinite(quotationAmount) || quotationAmount <= 0 || !Number.isSafeInteger(Math.round(quotationAmount * 100))) {
-          showError('Selected currency mein valid quotation amount enter karein.');
+          showError('Selected currency mein calculated quotation amount valid nahi hai.');
           return;
         }
         if (!Number.isFinite(baseRupees) || baseRupees <= 0 || !Number.isSafeInteger(baseAmountPaise)) {
@@ -1699,7 +1808,7 @@ view.querySelectorAll('[data-ai-test-draft]').forEach(button => {
         if (authError) { showError(authError.message); return; }
         if (!authData?.user?.id) { showError('Admin session unavailable. Please login again.'); return; }
 
-        if (!confirm('Create this quotation as DRAFT only? Customer quotation: ' + currency + ' ' + (quoteAmountMinor / 100).toFixed(2) + '; INR base: ₹' + (baseAmountPaise / 100).toFixed(2) + '; saved rate: 1 ' + currency + ' = ₹' + exchangeRate.toFixed(4) + '. It will not be sent to the customer and will not mark any payment as received.')) return;
+        if (!confirm('Create this quotation as DRAFT only? Customer quotation: ' + currency + ' ' + (quoteAmountMinor / 100).toFixed(2) + '; final INR price after discount: ₹' + (baseAmountPaise / 100).toFixed(2) + '; estimated development: ' + pricing.dayEstimate + ' days; discount: ' + pricing.discount + '%. It will not be sent to the customer and will not mark any payment as received.')) return;
         button.disabled = true;
         try {
           const { data, error } = await sb.from('phoonex_project_quotes').insert({
