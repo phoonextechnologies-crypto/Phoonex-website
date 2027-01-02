@@ -1662,7 +1662,7 @@ view.querySelectorAll('[data-ai-test-draft]').forEach(button => {
             throw new Error(detail);
           }
           if (!data?.success || !data?.token) throw new Error(data?.error || 'Quote link was not created.');
-          const link = new URL('quote.html', window.location.href);
+          const link = new URL('../quote.html', window.location.href);
           link.searchParams.set('token', data.token);
           const linkText = link.toString();
           try {
