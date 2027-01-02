@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <meta name="theme-color" content="#07152d">
+  <title>Project Quotation | PHOONEX Technologies</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .quote-shell{width:min(760px,calc(100% - 32px));margin:64px auto}
+    .quote-card{background:var(--panel);border:1px solid var(--line);padding:clamp(22px,5vw,42px);border-radius:12px;box-shadow:0 24px 70px rgba(0,0,0,.2)}
+    .quote-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin:26px 0}
+    .quote-cell{padding:14px;background:rgba(255,255,255,.035);border:1px solid var(--line);border-radius:8px;min-width:0}
+    .quote-cell small{display:block;color:var(--muted);font-size:11px;letter-spacing:1px;text-transform:uppercase}
+    .quote-cell strong{display:block;font-size:16px;overflow-wrap:anywhere;margin-top:5px}
+    .quote-total{font:700 clamp(30px,7vw,44px) var(--display);color:var(--cyan);margin:6px 0}
+    .quote-actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:24px}
+    .quote-actions button{border:0;cursor:pointer}
+    .quote-actions button:disabled{opacity:.55;cursor:not-allowed}
+    .quote-reject{border:1px solid var(--line)!important;background:transparent;color:var(--white)}
+    .quote-message{color:var(--muted);margin-top:16px;white-space:pre-wrap}
+    .quote-note{font-size:12px;color:var(--muted);margin-top:22px;border-top:1px solid var(--line);padding-top:16px}
+    @media(max-width:560px){.quote-grid{grid-template-columns:1fr}.quote-shell{margin:28px auto}}
+  </style>
+</head>
+<body>
+  <div class="ambient ambient-one"></div>
+  <header class="site-header">
+    <a class="brand" href="index.html" aria-label="PHOONEX Technologies home">
+      <span class="brand-name">PHOONEX<span>TECHNOLOGIES</span></span>
+    </a>
+    <a class="nav-cta" href="index.html">Main website <span>↗</span></a>
+  </header>
+  <main class="quote-shell">
+    <div class="eyebrow"><span class="pulse"></span> CUSTOMER QUOTATION</div>
+    <section class="quote-card" aria-live="polite">
+      <h1 style="font-size:clamp(32px,6vw,48px);letter-spacing:-1.5px;margin:12px 0">Project <span>Quotation</span></h1>
+      <p id="quote-state" class="quote-message">Secure quotation details load ho rahe hain...</p>
+      <div id="quote-content" hidden>
+        <p id="quote-number" class="muted-small"></p>
+        <h2 id="quote-title" style="font:600 25px var(--display);margin:8px 0"></h2>
+        <p id="quote-customer" class="muted-small"></p>
+        <div class="quote-grid">
+          <div class="quote-cell"><small>Quoted amount</small><strong id="quote-amount" class="quote-total"></strong></div>
+          <div class="quote-cell"><small>Quotation valid until</small><strong id="quote-validity"></strong></div>
+          <div class="quote-cell"><small>Base price</small><strong id="quote-base"></strong></div>
+          <div class="quote-cell"><small>Exchange-rate snapshot</small><strong id="quote-rate"></strong></div>
+        </div>
+        <div id="quote-notes" class="quote-cell" hidden></div>
+        <p id="quote-status" class="muted-small"></p>
+        <div class="quote-actions" id="quote-actions">
+          <button class="button button-primary" id="quote-accept" type="button">Accept quotation</button>
+          <button class="button quote-reject" id="quote-reject" type="button">Decline quotation</button>
+        </div>
+        <p class="quote-note">Accepting this quotation records your commercial response only. It does not collect payment, approve project delivery, or automatically start development. PHOONEX will contact you about the next steps. Taxes, payment terms and final scope are subject to the written agreement.</p>
+      </div>
+    </section>
+  </main>
+  <script src="config.js"></script>
+  <script>
+    (() => {
+      const state = document.getElementById('quote-state');
+      const content = document.getElementById('quote-content');
+      const token = new URLSearchParams(location.search).get('token') || '';
+      const endpoint = window.PHOONEX_CONFIG.supabaseUrl + '/functions/v1/phoonex-quote-review';
+      const headers = {
+        'Content-Type': 'application/json',
+        'apikey': window.PHOONEX_CONFIG.supabasePublishableKey,
+        'Authorization': 'Bearer ' + window.PHOONEX_CONFIG.supabasePublishableKey
+      };
+      let currentStatus = '';
+      const currency = (amount, code) => new Intl.NumberFormat(undefined, {style:'currency',currency:code}).format(amount);
+      async function call(action, extra = {}) {
+        const response = await fetch(endpoint, {method:'POST',headers,body:JSON.stringify({action,token,...extra})});
+        const data = await response.json().catch(() => ({}));
+        if (!response.ok || !data.success) throw new Error(data.error || 'Quotation request failed.');
+        return data;
+      }
+      function setText(id, value) { document.getElementById(id).textContent = value ?? ''; }
+      function render(quote) {
+        currentStatus = quote.status;
+        setText('quote-number', quote.quote_number + ' · Version ' + quote.quote_version);
+        setText('quote-title', quote.project_title);
+        setText('quote-customer', 'Prepared for ' + quote.customer_name);
+        setText('quote-amount', currency(Number(quote.quoted_amount_minor)/100, quote.currency));
+        setText('quote-validity', quote.valid_until || 'Not specified');
+        setText('quote-base', currency(Number(quote.base_amount_paise)/100, 'INR'));
+        setText('quote-rate', '1 INR = ' + Number(quote.exchange_rate) + ' ' + quote.currency + ' · ' + quote.exchange_rate_source + ' · ' + new Date(quote.exchange_rate_as_of).toLocaleString());
+        const notes = document.getElementById('quote-notes');
+        if (quote.notes) { notes.hidden = false; notes.textContent = 'Notes: ' + quote.notes; }
+        content.hidden = false;
+        const active = currentStatus === 'sent';
+        document.getElementById('quote-actions').hidden = !active;
+        setText('quote-status', active ? 'Please review the amount and details before responding.' : 'Response recorded: ' + currentStatus.toUpperCase());
+        state.textContent = '';
+      }
+      async function respond(choice) {
+        const accept = document.getElementById('quote-accept');
+        const reject = document.getElementById('quote-reject');
+        if (!confirm(choice === 'accepted' ? 'Accept this PHOONEX quotation?' : 'Decline this PHOONEX quotation?')) return;
+        accept.disabled = reject.disabled = true;
+        try {
+          const result = await call('respond', {choice});
+          setText('quote-status', result.message);
+          document.getElementById('quote-actions').hidden = true;
+          state.textContent = '';
+        } catch (error) {
+          state.textContent = error.message;
+          accept.disabled = reject.disabled = false;
+        }
+      }
+      document.getElementById('quote-accept').addEventListener('click', () => respond('accepted'));
+      document.getElementById('quote-reject').addEventListener('click', () => respond('rejected'));
+      if (!token || !/^[a-f0-9]{64}$/i.test(token)) {
+        state.textContent = 'This quotation link is incomplete or invalid. Please contact PHOONEX Technologies.';
+        return;
+      }
+      call('get').then(result => render(result.quote)).catch(error => { state.textContent = error.message; });
+    })();
+  </script>
+</body>
+</html>
