@@ -197,6 +197,46 @@
     }
   }
 
+  // CUSTOMER BUDGET CURRENCY CONVERSION (indicative only; official quote is separate)
+  const budgetForm = document.getElementById('contact-form');
+  if (budgetForm) {
+    const amountInput = budgetForm.querySelector('[name="budget_amount"]');
+    const currencyInput = budgetForm.querySelector('[name="budget_currency"]');
+    const conversionLabel = document.getElementById('budget-conversion');
+    let budgetRateRequest = 0;
+    async function updateBudgetConversion() {
+      const amount = Number(amountInput?.value || 0);
+      const code = currencyInput?.value || 'INR';
+      window.PHOONEX_BUDGET_CONVERSION = null;
+      if (!amount || amount <= 0 || !Number.isFinite(amount)) {
+        conversionLabel.textContent = 'Enter an optional budget to see an approximate INR equivalent.';
+        return;
+      }
+      if (code === 'INR') {
+        window.PHOONEX_BUDGET_CONVERSION = {inrAmount: amount, rate: 1, asOf: new Date().toISOString()};
+        conversionLabel.textContent = 'Approximate INR equivalent: ₹' + new Intl.NumberFormat('en-IN',{maximumFractionDigits:2}).format(amount);
+        return;
+      }
+      const requestId = ++budgetRateRequest;
+      conversionLabel.textContent = 'Getting the latest indicative exchange rate…';
+      try {
+        const response = await fetch('https://open.er-api.com/v6/latest/' + encodeURIComponent(code), {cache:'no-store'});
+        if (!response.ok) throw new Error('Rate unavailable');
+        const data = await response.json();
+        const rate = Number(data?.rates?.INR);
+        if (!Number.isFinite(rate) || rate <= 0) throw new Error('Rate unavailable');
+        if (requestId !== budgetRateRequest) return;
+        const inrAmount = amount * rate;
+        window.PHOONEX_BUDGET_CONVERSION = {inrAmount, rate, asOf: data.time_last_update_utc ? new Date(data.time_last_update_utc).toISOString() : new Date().toISOString()};
+        conversionLabel.textContent = 'Approx. INR equivalent: ₹' + new Intl.NumberFormat('en-IN',{maximumFractionDigits:2}).format(inrAmount) + ' (1 ' + code + ' = ₹' + rate.toFixed(4) + '; indicative rate)';
+      } catch (error) {
+        if (requestId === budgetRateRequest) conversionLabel.textContent = 'Live conversion is temporarily unavailable. You can still submit your budget in the selected currency.';
+      }
+    }
+    amountInput?.addEventListener('input', updateBudgetConversion);
+    currencyInput?.addEventListener('change', updateBudgetConversion);
+  }
+
   // CONTACT FORM
   const form = document.getElementById('contact-form');
 
@@ -234,7 +274,12 @@
       phone: data.phone.trim() || '',
       country: data.country.trim(),
       subject: data.subject.trim() || 'Website Enquiry',
-      message: data.message.trim()
+      message: data.message.trim(),
+      budget_amount: data.budget_amount ? Number(data.budget_amount) : null,
+      budget_currency: data.budget_currency || 'INR',
+      budget_inr_estimate: window.PHOONEX_BUDGET_CONVERSION?.inrAmount ?? null,
+      budget_exchange_rate: window.PHOONEX_BUDGET_CONVERSION?.rate ?? null,
+      budget_exchange_rate_as_of: window.PHOONEX_BUDGET_CONVERSION?.asOf ?? null
     }
   }
 );
