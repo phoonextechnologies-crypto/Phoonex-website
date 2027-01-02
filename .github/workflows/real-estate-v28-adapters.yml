@@ -1,0 +1,21 @@
+name: Real Estate V28 Adapter Tests
+on:
+  push:
+    paths:
+      - 'ai-project-backups/8c6189f1-0664-40d4-a17a-85837e5edefe/v28/**'
+      - '.github/workflows/real-estate-v28-adapters.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: ai-project-backups/8c6189f1-0664-40d4-a17a-85837e5edefe/v28
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --test test/provider-adapters.test.js
