@@ -997,8 +997,9 @@ async function renderOnHold() {
                         ${['draft','sent'].includes(quote.status) ? `<button type="button" class="secondary" data-quote-link="${esc(quote.id)}" style="margin-top:6px">Create / Regenerate Customer Review Link</button>` : quote.status === 'superseded' ? '<span class="muted-small">Superseded — previous customer link revoked.</span>' : '<span class="muted-small">Customer response recorded or quotation closed.</span>'}
                       </div>
                     `).join('') : '<p class="muted-small">No quotations created yet.</p>'}
-                    <label>Base project price (INR)</label>
-                    <input type="number" data-quote-base min="0.01" step="0.01" inputmode="decimal" placeholder="Founder-approved INR price" style="width:100%;box-sizing:border-box;margin:5px 0 9px">
+                    <label data-quote-amount-label>Quotation amount (selected currency)</label>
+                    <input type="number" data-quote-amount min="0.01" step="0.01" inputmode="decimal" placeholder="Enter amount in selected currency" style="width:100%;box-sizing:border-box;margin:5px 0 5px">
+                    <p class="muted-small" data-quote-inr-preview style="margin:0 0 9px">Select currency and enter quotation amount to calculate INR equivalent.</p>
                     <label>Quote currency</label>
                     <select data-quote-currency style="width:100%;margin:5px 0 9px">
                       <option value="INR">INR — Indian Rupee</option>
@@ -1569,6 +1570,27 @@ view.querySelectorAll('[data-ai-test-draft]').forEach(button => {
 });
 
     // LIVE FX SNAPSHOT: INR value of one unit of selected foreign currency
+    function updateQuoteAmountPresentation(card) {
+      const currency = card.querySelector('[data-quote-currency]').value;
+      const amountLabel = card.querySelector('[data-quote-amount-label]');
+      const amountInput = card.querySelector('[data-quote-amount]');
+      const preview = card.querySelector('[data-quote-inr-preview]');
+      const amount = Number(amountInput.value);
+      const rate = Number(card.querySelector('[data-quote-rate]').value);
+      amountLabel.textContent = 'Quotation amount (' + currency + ')';
+      amountInput.placeholder = 'Enter amount in ' + currency;
+      if (!Number.isFinite(amount) || amount <= 0) {
+        preview.textContent = 'Enter the customer quotation amount in ' + currency + '; INR base price will be calculated automatically.';
+        return;
+      }
+      if (!Number.isFinite(rate) || rate <= 0) {
+        preview.textContent = 'Waiting for a valid exchange rate to calculate the INR base price.';
+        return;
+      }
+      const inrBase = amount * rate;
+      preview.textContent = 'PHOONEX INR base price: ₹' + inrBase.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' · Rate: 1 ' + currency + ' = ₹' + rate.toFixed(4);
+    }
+
     let quoteFxSnapshotPromise = null;
     async function refreshQuoteFxRate(card) {
       const currencySelect = card.querySelector('[data-quote-currency]');
@@ -1631,17 +1653,22 @@ view.querySelectorAll('[data-ai-test-draft]').forEach(button => {
       button.addEventListener('click', async () => {
         const card = button.closest('[data-project-card]');
         const workflowId = button.dataset.quoteCreate;
-        const baseRupees = Number(card.querySelector('[data-quote-base]').value);
+        const quotationAmount = Number(card.querySelector('[data-quote-amount]').value);
         const currency = card.querySelector('[data-quote-currency]').value;
         const exchangeRate = Number(card.querySelector('[data-quote-rate]').value);
         const rateSource = card.querySelector('[data-quote-source]').value.trim();
         const validUntil = card.querySelector('[data-quote-validity]').value || null;
         const notes = card.querySelector('[data-quote-notes]').value.trim() || null;
+        const baseRupees = quotationAmount * exchangeRate;
         const baseAmountPaise = Math.round(baseRupees * 100);
         const supportedCurrencies = ['INR', 'USD', 'GBP', 'EUR', 'AED', 'CAD'];
 
+        if (!Number.isFinite(quotationAmount) || quotationAmount <= 0 || !Number.isSafeInteger(Math.round(quotationAmount * 100))) {
+          showError('Selected currency mein valid quotation amount enter karein.');
+          return;
+        }
         if (!Number.isFinite(baseRupees) || baseRupees <= 0 || !Number.isSafeInteger(baseAmountPaise)) {
-          showError('Valid base project price INR mein enter karein.');
+          showError('Exchange rate se calculated INR base amount valid nahi hai.');
           return;
         }
         if (!supportedCurrencies.includes(currency)) {
@@ -1660,7 +1687,7 @@ view.querySelectorAll('[data-ai-test-draft]').forEach(button => {
           showError('Quote validity ki date aaj ya future mein honi chahiye.');
           return;
         }
-        const quoteAmountMinor = Math.round((baseRupees / exchangeRate) * 100);
+        const quoteAmountMinor = Math.round(quotationAmount * 100);
         if (!Number.isSafeInteger(quoteAmountMinor) || quoteAmountMinor <= 0) {
           showError('Calculated quotation amount valid range mein nahi hai.');
           return;
@@ -1672,7 +1699,7 @@ view.querySelectorAll('[data-ai-test-draft]').forEach(button => {
         if (authError) { showError(authError.message); return; }
         if (!authData?.user?.id) { showError('Admin session unavailable. Please login again.'); return; }
 
-        if (!confirm('Create this quotation as DRAFT only using the saved rate 1 ' + currency + ' = INR ' + exchangeRate.toFixed(4) + '? It will not be sent to the customer and will not mark any payment as received.')) return;
+        if (!confirm('Create this quotation as DRAFT only? Customer quotation: ' + currency + ' ' + (quoteAmountMinor / 100).toFixed(2) + '; INR base: ₹' + (baseAmountPaise / 100).toFixed(2) + '; saved rate: 1 ' + currency + ' = ₹' + exchangeRate.toFixed(4) + '. It will not be sent to the customer and will not mark any payment as received.')) return;
         button.disabled = true;
         try {
           const { data, error } = await sb.from('phoonex_project_quotes').insert({
