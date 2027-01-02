@@ -1720,6 +1720,16 @@ view.querySelectorAll('[data-ai-test-draft]').forEach(button => {
     }
 
     view.querySelectorAll('[data-project-card]').forEach(card => {
+      const serviceHint = ((card.dataset.quoteService || '') + ' ' + (card.querySelector('h3')?.textContent || '')).toLowerCase();
+      const typeSelect = card.querySelector('[data-pricing-type]');
+      if (typeSelect && typeSelect.value === 'landing') {
+        if (/e.?commerce|online store|shopify|woocommerce/.test(serviceHint)) typeSelect.value = 'ecommerce';
+        else if (/chatbot|conversational ai/.test(serviceHint)) typeSelect.value = 'chatbot';
+        else if (/automation|workflow/.test(serviceHint)) typeSelect.value = 'automation';
+        else if (/software|web app|application|saas|crm|erp/.test(serviceHint)) typeSelect.value = 'software';
+        else if (/dashboard|analytics|reporting/.test(serviceHint)) typeSelect.value = 'dashboard';
+        else if (/business website|website development|web development/.test(serviceHint)) typeSelect.value = 'business';
+      }
       const currencySelect = card.querySelector('[data-quote-currency]');
       const refreshButton = card.querySelector('[data-quote-refresh-rate]');
       if (!currencySelect || !refreshButton) return;
