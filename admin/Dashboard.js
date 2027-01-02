@@ -988,7 +988,7 @@ async function renderOnHold() {
                     `).join('') : '<p class="muted-small">No payment records yet.</p>'}
                     <hr style="border-color:#31506d;margin:16px 0">
                     <h5>Multi-Currency Quotations</h5>
-                    <p class="muted-small">Create a founder-controlled quote. Enter the approved FX rate manually; the rate and timestamp are saved with this quote. This does not send the quote or accept payment.</p>
+                    <p class="muted-small">INR remains the base price. The system fetches how many INR equal 1 unit of the selected foreign currency, saves that rate snapshot, and converts INR ÷ rate. This does not send the quote or accept payment.</p>
                     ${projectQuotes.length ? projectQuotes.map(quote => `
                       <div style="padding:9px;margin:7px 0;background:#10243a;border-radius:7px">
                         <p style="margin:2px 0"><strong>${esc(quote.quote_number)}</strong> · V${esc(quote.quote_version)} · ${esc(quote.currency)} ${(Number(quote.quoted_amount_minor || 0) / 100).toFixed(2)}</p>
@@ -1008,16 +1008,18 @@ async function renderOnHold() {
                       <option value="AED">AED — UAE Dirham</option>
                       <option value="CAD">CAD — Canadian Dollar</option>
                     </select>
-                    <label>FX rate (foreign currency units per 1 INR)</label>
-                    <input type="number" data-quote-rate min="0.0000000001" step="0.0000000001" value="1" inputmode="decimal" style="width:100%;box-sizing:border-box;margin:5px 0 9px">
-                    <label>FX rate source / note</label>
-                    <input type="text" data-quote-source maxlength="120" value="Founder-entered rate" style="width:100%;box-sizing:border-box;margin:5px 0 9px">
+                    <label>Exchange rate (INR for 1 unit of selected currency)</label>
+                    <input type="number" data-quote-rate min="0.0000000001" step="0.0000000001" value="" inputmode="decimal" placeholder="Loading live exchange rate..." style="width:100%;box-sizing:border-box;margin:5px 0 5px">
+                    <button type="button" class="secondary" data-quote-refresh-rate style="margin:4px 0 8px">Refresh Live Exchange Rate</button>
+                    <p class="muted-small" data-quote-rate-status style="margin:0 0 9px">Rate will be fetched for the selected currency.</p>
+                    <label>Exchange rate source / snapshot</label>
+                    <input type="text" data-quote-source maxlength="120" value="" placeholder="Filled from exchange-rate provider" style="width:100%;box-sizing:border-box;margin:5px 0 9px">
                     <label>Quote valid until (optional)</label>
                     <input type="date" data-quote-validity style="width:100%;box-sizing:border-box;margin:5px 0 9px">
                     <label>Quote notes (optional)</label>
                     <textarea data-quote-notes rows="2" maxlength="2000" placeholder="Scope, taxes, delivery assumptions..." style="width:100%;box-sizing:border-box;margin:5px 0 9px"></textarea>
                     <button type="button" class="primary" data-quote-create="${esc(item.id)}">Create Draft Quotation</button>
-                    <p class="muted-small">All supported currencies use 2 decimal places. INR remains the base amount. Exchange rate is a manual snapshot, not a live rate feed.</p>
+                    <p class="muted-small">Example: if 1 USD = ₹93.60, ₹10,000 ÷ 93.60 = about US$106.84. Always review the fetched rate and quote before creating it.</p>
                     <hr style="border-color:#31506d;margin:16px 0">
                     <label>Milestone</label>
                     <select data-payment-milestone style="width:100%;margin:5px 0 9px">
@@ -1566,6 +1568,64 @@ view.querySelectorAll('[data-ai-test-draft]').forEach(button => {
   });
 });
 
+    // LIVE FX SNAPSHOT: INR value of one unit of selected foreign currency
+    let quoteFxSnapshotPromise = null;
+    async function refreshQuoteFxRate(card) {
+      const currencySelect = card.querySelector('[data-quote-currency]');
+      const rateInput = card.querySelector('[data-quote-rate]');
+      const sourceInput = card.querySelector('[data-quote-source]');
+      const status = card.querySelector('[data-quote-rate-status]');
+      const selectedCurrency = currencySelect.value;
+      if (selectedCurrency === 'INR') {
+        rateInput.value = '1';
+        sourceInput.value = 'INR base currency';
+        status.textContent = 'INR selected: 1 INR = ₹1.00.';
+        return;
+      }
+      status.textContent = 'Fetching current exchange rate...';
+      rateInput.value = '';
+      sourceInput.value = '';
+      try {
+        if (!quoteFxSnapshotPromise) {
+          quoteFxSnapshotPromise = fetch('https://open.er-api.com/v6/latest/INR')
+            .then(response => {
+              if (!response.ok) throw new Error('Exchange-rate service HTTP ' + response.status);
+              return response.json();
+            })
+            .then(data => {
+              if (data.result !== 'success' || !data.rates) throw new Error('Exchange-rate data unavailable.');
+              return data;
+            })
+            .catch(error => {
+              quoteFxSnapshotPromise = null;
+              throw error;
+            });
+        }
+        const snapshot = await quoteFxSnapshotPromise;
+        const foreignUnitsPerINR = Number(snapshot.rates[selectedCurrency]);
+        if (!Number.isFinite(foreignUnitsPerINR) || foreignUnitsPerINR <= 0) {
+          throw new Error('Selected currency rate is not available.');
+        }
+        const inrPerForeignUnit = 1 / foreignUnitsPerINR;
+        rateInput.value = inrPerForeignUnit.toFixed(8);
+        const rateDate = snapshot.time_last_update_utc || snapshot.time_last_update_unix || 'latest available';
+        sourceInput.value = 'open.er-api.com · ' + String(rateDate).slice(0, 70);
+        status.textContent = 'Live snapshot: 1 ' + selectedCurrency + ' = ₹' + inrPerForeignUnit.toFixed(4) + '. Check provider/bank fees before sending.';
+      } catch (error) {
+        status.textContent = 'Live rate could not be fetched. Refresh or enter a verified INR-per-1-' + selectedCurrency + ' rate manually.';
+        showError('Exchange rate unavailable: ' + error.message);
+      }
+    }
+
+    view.querySelectorAll('[data-project-card]').forEach(card => {
+      const currencySelect = card.querySelector('[data-quote-currency]');
+      const refreshButton = card.querySelector('[data-quote-refresh-rate]');
+      if (!currencySelect || !refreshButton) return;
+      currencySelect.addEventListener('change', () => refreshQuoteFxRate(card));
+      refreshButton.addEventListener('click', () => refreshQuoteFxRate(card));
+      refreshQuoteFxRate(card);
+    });
+
     // CREATE FOUNDER-CONTROLLED MULTI-CURRENCY QUOTE SNAPSHOTS
     view.querySelectorAll('[data-quote-create]').forEach(button => {
       button.addEventListener('click', async () => {
@@ -1600,7 +1660,7 @@ view.querySelectorAll('[data-ai-test-draft]').forEach(button => {
           showError('Quote validity ki date aaj ya future mein honi chahiye.');
           return;
         }
-        const quoteAmountMinor = Math.round(baseRupees * exchangeRate * 100);
+        const quoteAmountMinor = Math.round((baseRupees / exchangeRate) * 100);
         if (!Number.isSafeInteger(quoteAmountMinor) || quoteAmountMinor <= 0) {
           showError('Calculated quotation amount valid range mein nahi hai.');
           return;
@@ -1612,7 +1672,7 @@ view.querySelectorAll('[data-ai-test-draft]').forEach(button => {
         if (authError) { showError(authError.message); return; }
         if (!authData?.user?.id) { showError('Admin session unavailable. Please login again.'); return; }
 
-        if (!confirm('Create this quotation as DRAFT only? It will not be sent to the customer and will not mark any payment as received.')) return;
+        if (!confirm('Create this quotation as DRAFT only using the saved rate 1 ' + currency + ' = INR ' + exchangeRate.toFixed(4) + '? It will not be sent to the customer and will not mark any payment as received.')) return;
         button.disabled = true;
         try {
           const { data, error } = await sb.from('phoonex_project_quotes').insert({
