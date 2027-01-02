@@ -842,13 +842,14 @@ async function renderOnHold() {
 
     const projects = data || [];
     const workflowIds = projects.map(project => project.id);
-    const [reviewResult, draftResult, qaResult, paymentResult] = workflowIds.length ? await Promise.all([
+    const [reviewResult, draftResult, qaResult, paymentResult, quoteResult] = workflowIds.length ? await Promise.all([
       sb.from('ai_project_draft_reviews').select('workflow_id, draft_id, review_status, updated_at').in('workflow_id', workflowIds).order('updated_at', { ascending: false }),
       sb.from('ai_project_drafts').select('id, workflow_id, version, status, updated_at').in('workflow_id', workflowIds).order('version', { ascending: false }),
       sb.from('phoonex_ai_agent_runs').select('workflow_id, status, evidence, created_at').eq('agent_key', 'qa_reviewer').eq('action', 'independent_isolated_qa').in('workflow_id', workflowIds).order('created_at', { ascending: false }),
-      sb.from('phoonex_project_payments').select('id, workflow_id, milestone, amount_paise, payment_method, provider_reference, status, verified_at, created_at').in('workflow_id', workflowIds)
-    ]) : [{ data: [] }, { data: [] }, { data: [] }, { data: [] }];
-    for (const result of [reviewResult, draftResult, qaResult, paymentResult]) { if (result.error) throw result.error; }
+      sb.from('phoonex_project_payments').select('id, workflow_id, milestone, amount_paise, payment_method, provider_reference, status, verified_at, created_at').in('workflow_id', workflowIds),
+      sb.from('phoonex_project_quotes').select('id, workflow_id, quote_version, quote_number, base_amount_paise, currency, exchange_rate, quoted_amount_minor, status, valid_until, created_at').in('workflow_id', workflowIds).order('quote_version', { ascending: false })
+    ]) : [{ data: [] }, { data: [] }, { data: [] }, { data: [] }, { data: [] }];
+    for (const result of [reviewResult, draftResult, qaResult, paymentResult, quoteResult]) { if (result.error) throw result.error; }
     const latestReviewByWorkflow = new Map();
     for (const row of reviewResult.data || []) if (!latestReviewByWorkflow.has(row.workflow_id)) latestReviewByWorkflow.set(row.workflow_id, row);
     const latestDraftByWorkflow = new Map();
@@ -859,6 +860,11 @@ async function renderOnHold() {
     for (const row of paymentResult.data || []) {
       if (!paymentRowsByWorkflow.has(row.workflow_id)) paymentRowsByWorkflow.set(row.workflow_id, []);
       paymentRowsByWorkflow.get(row.workflow_id).push(row);
+    }
+    const quoteRowsByWorkflow = new Map();
+    for (const row of quoteResult.data || []) {
+      if (!quoteRowsByWorkflow.has(row.workflow_id)) quoteRowsByWorkflow.set(row.workflow_id, []);
+      quoteRowsByWorkflow.get(row.workflow_id).push(row);
     }
     const verifiedMilestonesByWorkflow = new Map();
     for (const row of paymentResult.data || []) {
@@ -906,6 +912,7 @@ async function renderOnHold() {
             const latestQa = latestQaByWorkflow.get(item.id);
             const verifiedPaymentCount = verifiedMilestonesByWorkflow.get(item.id)?.size || 0;
             const projectPayments = paymentRowsByWorkflow.get(item.id) || [];
+            const projectQuotes = quoteRowsByWorkflow.get(item.id) || [];
             const reviewMatchesLatestDraft = Boolean(latestDraft?.id && customerReview?.draft_id === latestDraft.id);
             const qaMatchesLatestDraft = Boolean(latestDraft?.id && latestQa?.evidence?.final_draft_id === latestDraft.id);
             const customerApproved = customerReview?.review_status === 'approved' && reviewMatchesLatestDraft;
@@ -975,6 +982,38 @@ async function renderOnHold() {
                         ${payment.status !== 'verified' ? `<button type="button" class="secondary" data-payment-verify="${esc(payment.id)}" style="margin-top:6px">Verify Received Payment</button>` : `<span class="muted-small">Verified${payment.verified_at ? ' · ' + esc(new Date(payment.verified_at).toLocaleString()) : ''}</span>`}
                       </div>
                     `).join('') : '<p class="muted-small">No payment records yet.</p>'}
+                    <hr style="border-color:#31506d;margin:16px 0">
+                    <h5>Multi-Currency Quotations</h5>
+                    <p class="muted-small">Create a founder-controlled quote. Enter the approved FX rate manually; the rate and timestamp are saved with this quote. This does not send the quote or accept payment.</p>
+                    ${projectQuotes.length ? projectQuotes.map(quote => `
+                      <div style="padding:9px;margin:7px 0;background:#10243a;border-radius:7px">
+                        <p style="margin:2px 0"><strong>${esc(quote.quote_number)}</strong> · V${esc(quote.quote_version)} · ${esc(quote.currency)} ${(Number(quote.quoted_amount_minor || 0) / 100).toFixed(2)}</p>
+                        <p style="margin:2px 0">Base: INR ${(Number(quote.base_amount_paise || 0) / 100).toFixed(2)} · FX: ${esc(quote.exchange_rate)} · Status: ${esc(String(quote.status || '').toUpperCase())}</p>
+                        <p class="muted-small" style="margin:2px 0">Valid until: ${esc(quote.valid_until || 'Not set')}</p>
+                      </div>
+                    `).join('') : '<p class="muted-small">No quotations created yet.</p>'}
+                    <label>Base project price (INR)</label>
+                    <input type="number" data-quote-base min="0.01" step="0.01" inputmode="decimal" placeholder="Founder-approved INR price" style="width:100%;box-sizing:border-box;margin:5px 0 9px">
+                    <label>Quote currency</label>
+                    <select data-quote-currency style="width:100%;margin:5px 0 9px">
+                      <option value="INR">INR — Indian Rupee</option>
+                      <option value="USD">USD — US Dollar</option>
+                      <option value="GBP">GBP — Pound Sterling</option>
+                      <option value="EUR">EUR — Euro</option>
+                      <option value="AED">AED — UAE Dirham</option>
+                      <option value="CAD">CAD — Canadian Dollar</option>
+                    </select>
+                    <label>FX rate (foreign currency units per 1 INR)</label>
+                    <input type="number" data-quote-rate min="0.0000000001" step="0.0000000001" value="1" inputmode="decimal" style="width:100%;box-sizing:border-box;margin:5px 0 9px">
+                    <label>FX rate source / note</label>
+                    <input type="text" data-quote-source maxlength="120" value="Founder-entered rate" style="width:100%;box-sizing:border-box;margin:5px 0 9px">
+                    <label>Quote valid until (optional)</label>
+                    <input type="date" data-quote-validity style="width:100%;box-sizing:border-box;margin:5px 0 9px">
+                    <label>Quote notes (optional)</label>
+                    <textarea data-quote-notes rows="2" maxlength="2000" placeholder="Scope, taxes, delivery assumptions..." style="width:100%;box-sizing:border-box;margin:5px 0 9px"></textarea>
+                    <button type="button" class="primary" data-quote-create="${esc(item.id)}">Create Draft Quotation</button>
+                    <p class="muted-small">All supported currencies use 2 decimal places. INR remains the base amount. Exchange rate is a manual snapshot, not a live rate feed.</p>
+                    <hr style="border-color:#31506d;margin:16px 0">
                     <label>Milestone</label>
                     <select data-payment-milestone style="width:100%;margin:5px 0 9px">
                       <option value="advance_50">50% Advance</option>
@@ -1521,6 +1560,86 @@ view.querySelectorAll('[data-ai-test-draft]').forEach(button => {
     }
   });
 });
+
+    // CREATE FOUNDER-CONTROLLED MULTI-CURRENCY QUOTE SNAPSHOTS
+    view.querySelectorAll('[data-quote-create]').forEach(button => {
+      button.addEventListener('click', async () => {
+        const card = button.closest('[data-project-card]');
+        const workflowId = button.dataset.quoteCreate;
+        const baseRupees = Number(card.querySelector('[data-quote-base]').value);
+        const currency = card.querySelector('[data-quote-currency]').value;
+        const exchangeRate = Number(card.querySelector('[data-quote-rate]').value);
+        const rateSource = card.querySelector('[data-quote-source]').value.trim();
+        const validUntil = card.querySelector('[data-quote-validity]').value || null;
+        const notes = card.querySelector('[data-quote-notes]').value.trim() || null;
+        const baseAmountPaise = Math.round(baseRupees * 100);
+        const supportedCurrencies = ['INR', 'USD', 'GBP', 'EUR', 'AED', 'CAD'];
+
+        if (!Number.isFinite(baseRupees) || baseRupees <= 0 || !Number.isSafeInteger(baseAmountPaise)) {
+          showError('Valid base project price INR mein enter karein.');
+          return;
+        }
+        if (!supportedCurrencies.includes(currency)) {
+          showError('Quotation currency supported nahi hai.');
+          return;
+        }
+        if (!Number.isFinite(exchangeRate) || exchangeRate <= 0 || !rateSource || rateSource.length > 120) {
+          showError('Valid FX rate aur rate source enter karein.');
+          return;
+        }
+        if (currency === 'INR' && exchangeRate !== 1) {
+          showError('INR quotation ke liye FX rate exactly 1 hona chahiye.');
+          return;
+        }
+        if (validUntil && validUntil < new Date().toISOString().slice(0, 10)) {
+          showError('Quote validity ki date aaj ya future mein honi chahiye.');
+          return;
+        }
+        const quoteAmountMinor = Math.round(baseRupees * exchangeRate * 100);
+        if (!Number.isSafeInteger(quoteAmountMinor) || quoteAmountMinor <= 0) {
+          showError('Calculated quotation amount valid range mein nahi hai.');
+          return;
+        }
+        const existingQuotes = quoteRowsByWorkflow.get(workflowId) || [];
+        const nextVersion = existingQuotes.reduce((max, quote) => Math.max(max, Number(quote.quote_version) || 0), 0) + 1;
+        const quoteNumber = 'PHQ-' + new Date().getFullYear() + '-' + Date.now().toString().slice(-8);
+        const { data: authData, error: authError } = await sb.auth.getUser();
+        if (authError) { showError(authError.message); return; }
+        if (!authData?.user?.id) { showError('Admin session unavailable. Please login again.'); return; }
+
+        if (!confirm('Create this quotation as DRAFT only? It will not be sent to the customer and will not mark any payment as received.')) return;
+        button.disabled = true;
+        try {
+          const { data, error } = await sb.from('phoonex_project_quotes').insert({
+            workflow_id: workflowId,
+            quote_version: nextVersion,
+            quote_number: quoteNumber,
+            customer_name: card.querySelector('p strong')?.parentElement?.textContent?.replace('Customer:', '').trim() || 'Customer',
+            customer_email: null,
+            customer_country: null,
+            project_title: card.querySelector('h3')?.textContent?.trim() || 'Project',
+            service_type: null,
+            base_amount_paise: baseAmountPaise,
+            currency,
+            exchange_rate: exchangeRate,
+            exchange_rate_source: rateSource,
+            exchange_rate_as_of: new Date().toISOString(),
+            quoted_amount_minor: quoteAmountMinor,
+            status: 'draft',
+            valid_until: validUntil,
+            notes,
+            created_by: authData.user.id
+          }).select('id').single();
+          if (error) throw error;
+          if (!data?.id) throw new Error('Quotation save response missing.');
+          showMessage('Draft quotation saved. It has not been sent to the customer.');
+          await render();
+        } catch (error) {
+          showError(error.message || 'Draft quotation save nahi hui.');
+          button.disabled = false;
+        }
+      });
+    });
 
     // MANUAL UPI PAYMENT RECORDING AND VERIFICATION
     view.querySelectorAll('[data-payment-save]').forEach(button => {
